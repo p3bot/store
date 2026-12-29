@@ -88,20 +88,29 @@ Done when the shape is closed enough to decompose or to stop. Do not implement p
 
 Two cases:
 
-- Design document: the path `tk design create` printed. The unmanaged case does not apply. Fill under the existing H1. Do not paste a second heading. Do not hand-edit the fence. Set status with `tk design mark`. Set `produces` with `tk design meta add` and `tk design meta remove`
+- Design document: a document in the project's design store. The repository's `AGENTS.md`, or equivalent, names the store. If it does not, ask. File the design under the repository that owns the behaviour, even when others change too, and name it for its subject, with no date, status, or ticket id
+
+  ```bash
+  kb create <store>:designs/<repo>/<name> --meta status=draft
+  ```
+
+  Write the markdown file at the path it prints, then save it with `kb checkin <path>`. A checkin to a hosted store is pushed at once, so a draft in a public store is public
 - Unmanaged: use the path they gave. If none, ask, offering to continue any existing `NN-<slug>.md` sequence at the repository root, else a short kebab-case name from what they named, or from Problem, Summary, or Goal. Do not gather a Goal just to name the file. Place it at the repository root unless they specified a different location
 
 ## Status
 
-A new design is a design document. `tk design create` scaffolds `design/<id>-<slug>.md` with status `draft`. The file stays in `design/`. Statuses are `draft`, `accepted`, `decomposed`, and `superseded`, set with `tk design mark`. Any of the four may be marked from any of the four. A ticket status is a usage error.
+Statuses are `draft`, `accepted`, `decomposed`, and `superseded`. Set one with `kb meta set <design> status <status>`.
 
-Writing, cover, and review leave it `draft`. The owner accepts with `tk design mark accepted`. Decompose (`tasks:design/decompose`) writes the follow-up tickets, then `tk design meta add <design-id> produces <full-ticket-id>` for each ticket that now exists, then `tk design mark decomposed`. `produces` is one way. There is no back-link on the ticket. Do not put a design id on `depends` or `related`.
+- `draft`: writing, cover, and review leave it here
+- `accepted`: the owner accepts. Set it only when they say so
+- `decomposed`: the follow-up tickets exist. The decompose task writes them, records each with `kb meta add <design> produces <full-ticket-id>`, then sets this
+- `superseded`: a replacement design exists, including after a split. Set it on the old design
 
-Stopping after a breakdown proposal does not mark `decomposed`. Leave `accepted` if the owner already accepted the design, and `draft` if they have not. A replacement design, including a split, marks the old file `superseded`.
+Stopping after a breakdown proposal does not mark `decomposed`. Leave `accepted` if the owner already accepted the design, and `draft` if they have not.
 
-`tk design create` and edits under the H1 do not self-commit. On a tk-driven scope, `tk sync`. `tk design mark` and `tk design meta add|remove` self-commit and do not push. `tk get` does not open a design. `tk design get` does not open a ticket. Two design files that share a short id make `get`, `mark`, and `meta` refuse and print no path. `design_id:` and no path: stop. Do not `tk mark`. A path with `parse_error:` for that id: stop. The fence is quarantined. Do not mark, do not edit the fence, and do not run the design session or the review. `tasks:tk/board/groom` is the exception: it may propose the in-place repair it describes, keeping the path, the id, and `created`, and restoring status and `produces` only when the broken text already shows them. A fence with conflict markers stays a stop for the owner. `parse_error: N unparseable` does not quarantine the file just fetched. A path with no per-id `parse_error:` is the design document.
+`produces` is one way. There is no back-link on the ticket. Do not put a design id on a ticket's `depends` or `related`.
 
-A legacy design-profile ticket is a board ticket that already has these headings. It stays a ticket until it is migrated. Decompose of that ticket still ends with `tk mark done`. Do not create another one. New design work is `tk design create`.
+A legacy design-profile ticket is a board ticket that already has these headings. It stays a ticket until it is migrated. Decompose of that ticket still ends with `tk mark done`. Do not create another one.
 
 ## Progress
 
@@ -120,18 +129,16 @@ Keep it short. Do not dump logs. On a successful close, drop or empty Remaining.
 
 ## Handoff
 
-If this session was started against an existing design document, or against an existing design-profile ticket, fill that file. Do not `tk design create` or `tk create` another. Leave a design document `draft`. Do not run `tk design mark accepted` in this session. Do not mark it `decomposed`. Leave a legacy design-profile ticket's status unchanged. Do not `tk mark done` it from this session.
+If this session was started against an existing design document, or against an existing design-profile ticket, fill that document. Do not create another. Open one in a design store with `kb checkout <design>`, and save it with `kb checkin <path>`. Leave a legacy design-profile ticket's status unchanged. Do not `tk mark done` it from this session.
 
-Otherwise, once the session has settled the shape, write the document in Document, place it with Placement, and leave status to Status.
+Otherwise, once the session has settled the shape, write the document in Document and place it with Placement. Use the unmanaged case only when they asked for a path, or when `kb` is not installed.
 
-If `command -v tk` succeeds and they did not ask for an unmanaged path, `tk design create` with a title from the shape and fill under the H1 it printed. Leave status `draft`. Otherwise use Placement's unmanaged case.
-
-Leave the design `draft`. The owner accepts with `tk design mark accepted`. Decompose (`tasks:design/decompose`) runs that command when the owner accepts there, records `produces`, and marks that design `decomposed` after it writes the follow-ups. A legacy design-profile ticket is still `tk mark done` after the follow-ups. Do not implement from the design.
+Leave the design `draft`. Do not mark it `accepted` or `decomposed` in this session. Do not implement from the design.
 
 After the document is written and left `draft`, in this session:
 
-```
-start get contexts:design/cover
+```bash
+kb get rp8dwn779r # p3bot:tasks/design/cover
 ```
 
-Follow that context to the end. Then this writing session is done.
+Follow that document to the end. Then this writing session is done.

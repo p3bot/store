@@ -6,28 +6,25 @@ The design is a design document, a legacy design-profile ticket, or a leftover u
 
 ## Sync
 
-Sync applies to a design or ticket in a tk scope. When `tk pulse mode` is `tk-driven`, run `tk sync` before `tk design get`. Skip on repo-driven and plain-files. If sync needs-attention, stop.
+Sync applies only to a legacy design-profile ticket in a tk scope. When `tk pulse mode` is `tk-driven`, run `tk sync` before `tk get`, and again after body edits. Skip on repo-driven and plain-files. If sync needs-attention, stop.
 
-After body edits, `tk sync` again on tk-driven. `tk design mark` and `tk mark` already self-commit.
-
-Do not run `tk doctor` unless `tk design get` or `tk get` fails.
+Do not run `tk doctor` unless `tk get` fails.
 
 ## Identify
 
 When this task is fetched from `tasks:ticket/discuss` with a path already resolved, skip this section and use that path.
 
-1. Identify the design from the user's instructions. If they named an id, run `tk design get <id>`. `design_id:` and no path: stop. Do not `tk mark`. Do not run `tk get`. A path with `parse_error:` for that id: stop. The fence is quarantined. Do not mark, do not edit the fence, and do not run the design session. `parse_error: N unparseable` does not quarantine the file just fetched. A path with no per-id `parse_error:` is the design document. Unknown design id: run `tk get <id>` for a legacy design-profile ticket. If they named a path, use it. If they asked you to find it, look where they pointed. Otherwise ask.
-2. If a path is under `design/`, run `tk design get` on the full id in its filename before reading. The id is the first two hyphen-separated tokens (`design/library-h2h7-leave-draft.md` → `library-h2h7`). Scope and short id contain no hyphen; the slug may. `design_id:` and no path: stop. Do not `tk mark`. A path with `parse_error:` for that id: stop. The fence is quarantined. Do not mark, do not edit the fence, and do not run the design session. `parse_error: N unparseable` does not quarantine the file just fetched. A path with no per-id `parse_error:` is the design. A path that is not under `design/` stays the legacy or unmanaged case from step 1.
+Identify the design from the user's instructions. If they named a kb address or document id, run `kb get <design>`, and `kb meta get <design> status` for its status. If they named a tk ticket id, run `tk get <id>` for a legacy design-profile ticket. If they named a path, use it. A design still held in tk, which `tk design get <id>` finds and `tk get` does not, or whose path is under a tk scope's `design/`: stop, and tell the owner to move it to the design store first. If they asked you to find it, look where they pointed, or run `kb search <terms>`. Otherwise ask.
 
 ## Brief
 
 Read the design thoroughly. Look at the code it touches. Check whether the design is already built or redundant: the code already does it, another design or ticket covers it, or the need has gone.
 
 ```bash
-start get contexts:design/writing
+kb get uhhebe7ssp # p3bot:guides/design/writing
 ```
 
-Brief against that guide's Document section. This is a brief, not a review. Do not raise findings; soundness is `tasks:design/review`.
+Brief against that guide's Document section. This is a brief, not a review. Do not raise findings; soundness is the design review task.
 
 If Goals and Non-Goals, Proposed Design, or Alternatives Considered is empty, the design is not yet designed. Say so plainly at the top of the brief.
 
@@ -39,7 +36,7 @@ A simple explanation of the solution and its shape.
 
 ### Where it stands
 
-The status from the fence: `draft`, `accepted`, `decomposed`, or `superseded`. For `decomposed`, the tickets in `produces` and whether they are done. A legacy design-profile ticket or an unmanaged document has no design status. Say which.
+The status from `kb meta get <design> status`: `draft`, `accepted`, `decomposed`, or `superseded`. For `decomposed`, the tickets in `kb meta get <design> produces` and whether they are done. A legacy design-profile ticket or an unmanaged document has no design status. Say which.
 
 ### Why it is needed
 
@@ -63,24 +60,24 @@ Whether to keep designing, review it, accept and decompose it, supersede it, dro
 
 ## After the brief
 
-Stay with the user. Discuss. Update the file only after they approve the change. Edit under the H1 with the loaded design writing guide. When the shape is still open, run that guide's design session against the design. Do not hand-edit the fence.
+Stay with the user. Discuss. Update the file only after they approve the change. Edit a design document through `kb checkout <design>`, and save it with `kb checkin <path>`. Follow the loaded design writing guide. When the shape is still open, run that guide's design session against the design. On a legacy ticket, edit under the H1 and do not hand-edit the fence.
 
 When the discussion settles decisions the document lacks:
 
 ```bash
-start get contexts:design/cover
+kb get rp8dwn779r # p3bot:tasks/design/cover
 ```
 
-Do not change the design's status. Do not run `tk design mark accepted` in this session. The owner accepts with that command, and decompose runs it when the owner accepts there. Leave a legacy design-profile ticket's status unchanged.
+Do not change the design's status. Accepting is the owner's decision, and decompose records it when the owner accepts there. Leave a legacy design-profile ticket's status unchanged.
 
 When they want a soundness review:
 
 ```bash
-start get tasks:design/review
+kb get w7aq56fjse # p3bot:tasks/design/review
 ```
 
 When the owner accepts and wants tickets:
 
 ```bash
-start get tasks:design/decompose
+kb get tfbphc5kts # p3bot:tasks/design/decompose
 ```

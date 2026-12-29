@@ -54,7 +54,7 @@ Match from headings under the H1, case-insensitive, ignoring numbering (`### 1. 
 
 Done when is the capture/bug completion heading, including tickets written before this change. Overlay headings (Remaining, Done this session, Blockers, Next action) never identify a profile.
 
-Do not add alias tables for historical headings. New writes and expand-on-request use the names in this guide. A design document uses the names in `contexts:design/writing`.
+Do not add alias tables for historical headings. New writes and expand-on-request use the names in this guide. A design document uses the names in the design writing guide (`kb get uhhebe7ssp`).
 
 ## capture
 
@@ -120,14 +120,14 @@ Matcher name for a design document or a legacy design-profile ticket. The identi
 Do not write this shape from this guide. Done when the shape is closed enough to decompose or to stop.
 
 ```bash
-start get contexts:design/writing
+kb get uhhebe7ssp # p3bot:guides/design/writing
 ```
 
-That guide owns the document, placement, and status. A legacy design-profile ticket stays a ticket until it is migrated. Decompose of that ticket still ends with `tk mark done`. New design work is `tk design create`.
+That guide owns the document, placement, and status. A legacy design-profile ticket stays a ticket until it is migrated. Decompose of that ticket still ends with `tk mark done`. New design work is a document in the project's design store.
 
 Build and continue do not mark this profile done.
 
-Review of this shape is `tasks:design/review`.
+Review of this shape is the design review task (`kb get w7aq56fjse`).
 
 ## implement
 

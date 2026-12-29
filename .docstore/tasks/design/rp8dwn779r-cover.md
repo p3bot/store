@@ -8,19 +8,19 @@ Run this in the session that wrote the design. A later session cannot see the tu
 
 This conversation. The latest word on a point wins. A real option that lost goes to Alternatives Considered with the reason it lost.
 
-Edit the design document this session wrote. Do not create a second design. Leave a design document `draft`. Do not run `tk design mark accepted`. Do not mark it `decomposed`.
+Edit the design document this session wrote. Do not create a second design. When it is in a design store, run `kb checkout <design>` once, make the edits of every pass in the file it prints, then `kb checkin <path>`. Leave it `draft`. Do not mark it `accepted` or `decomposed`.
 
 If this session has no design document, stop.
 
 ## Document shape
 
-Use the document shape already loaded from `contexts:design/writing`. When this session has not loaded it:
+Use the document shape already loaded from the design writing guide. When this session has not loaded it:
 
-```
-start get contexts:design/writing
+```bash
+kb get uhhebe7ssp # p3bot:guides/design/writing
 ```
 
-Place each item in the section that owns it. Do not start another writing session. Do not fetch `contexts:design/cover`.
+Place each item in the section that owns it. Do not start another writing session. Do not fetch this task again when that guide's Handoff says to.
 
 ## What to write
 
@@ -39,7 +39,7 @@ Leave out:
 - Detail the writing guide leaves to implement tickets, unless the conversation made that detail a design constraint
 - A new idea. Implied means you can point at the turn that relied on it. A later session with only the design would otherwise lack it. An item with no such turn stays out
 
-A decision this pass disagrees with stays as the session made it. One line at the end may name it for `tasks:design/review`. Do not change that decision.
+A decision this pass disagrees with stays as the session made it. One line at the end may name it for the design review task. Do not change that decision.
 
 ## Passes
 

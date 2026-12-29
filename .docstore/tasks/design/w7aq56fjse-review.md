@@ -6,24 +6,23 @@ Goal: catch the design-level flaws that would cost far more to unwind once imple
 
 Finding no new issues is a valid outcome. If the design is sound and prior reviews have surfaced the real concerns, say so rather than invent findings to justify the run.
 
-The design document is the source. Check it against the codebase and against its own goals. A writing conversation that is still open is not a second source. Decisions from that conversation belong to `contexts:design/cover`, which runs in the writing session.
+The design document is the source. Check it against the codebase and against its own goals. A writing conversation that is still open is not a second source. Decisions from that conversation belong to the design cover task, which runs in the writing session.
 
 ## Workflow
 
 ### Phase 1: Review
 
-1. Identify the design from the user's instructions. If they named an id, run `tk design get <id>`. `design_id:` and no path: stop. Do not `tk mark`. Do not run `tk get`. A path with `parse_error:` for that id: stop. The fence is quarantined. Do not mark, do not edit the fence, and do not run the design session or the review. `parse_error: N unparseable` does not quarantine the file just fetched. A path with no per-id `parse_error:` is the design document. Unknown design id: run `tk get <id>` for a legacy design-profile ticket. If they named a path, use it. If they asked you to find it, look where they pointed. Otherwise ask. When this task is fetched from `tasks:ticket/review` with a path already resolved, skip this step and use that path.
-2. If a path is under `design/`, run `tk design get` on the full id in its filename before reading. The id is the first two hyphen-separated tokens (`design/library-h2h7-leave-draft.md` → `library-h2h7`). Scope and short id contain no hyphen; the slug may. Do this even when step 1 was skipped. `design_id:` and no path: stop. Do not `tk mark`. A path with `parse_error:` for that id: stop. The fence is quarantined. Do not mark, do not edit the fence, and do not run the review. `parse_error: N unparseable` does not quarantine the file just fetched. A path with no per-id `parse_error:` is the design to review. A path that is not under `design/` stays the legacy or unmanaged case from step 1.
-3. Read the design thoroughly.
-4. Run the Coherence Check (below). If it fires, still produce the report header and What this design does, then skip to Phase 4 and declare Split the design.
-5. Analyse the design:
+1. Identify the design from the user's instructions. If they named a kb address or document id, run `kb get <design>`, and `kb meta get <design> status` for its status. If they named a tk ticket id, run `tk get <id>` for a legacy design-profile ticket. If they named a path, use it. A design still held in tk, which `tk design get <id>` finds and `tk get` does not, or whose path is under a tk scope's `design/`: stop, and tell the owner to move it to the design store first. If they asked you to find it, look where they pointed, or run `kb search <terms>`. Otherwise ask. When this task is fetched from `tasks:ticket/review` with a path already resolved, skip this step and use that path.
+2. Read the design thoroughly.
+3. Run the Coherence Check (below). If it fires, still produce the report header and What this design does, then skip to Phase 4 and declare Split the design.
+4. Analyse the design:
    - Validate the stated current state against the actual codebase
    - Test whether the chosen approach actually meets the stated goals and non-goals
    - Look for approaches the document did not consider, and pressure-test the reasons the considered alternatives were rejected
    - Research external facts only when the design turns on them — a dependency's behaviour, an API contract, a platform capability, a benchmark. Generic scans produce noise over repeated runs
-6. Identify concerns that meet the Goal bar — issues that would make the design wrong, leave it under-argued, or expose an unmanaged risk. Apply the Articulation Test, Regret Filter, and Likelihood Test (see Reviewer Guidance) before listing each one.
-7. Produce a structured report using the Report Format (below) and present it inline. Do not write a report file unless Save applies.
-8. If there are no actionable findings, skip to Phase 4 and declare Sound. Otherwise display the Top-level Prompt (see Commands).
+5. Identify concerns that meet the Goal bar — issues that would make the design wrong, leave it under-argued, or expose an unmanaged risk. Apply the Articulation Test, Regret Filter, and Likelihood Test (see Reviewer Guidance) before listing each one.
+6. Produce a structured report using the Report Format (below) and present it inline. Do not write a report file unless Save applies.
+7. If there are no actionable findings, skip to Phase 4 and declare Sound. Otherwise display the Top-level Prompt (see Commands).
 
 ### Coherence Check
 
@@ -40,6 +39,8 @@ If these signals fire, the review short-circuits. Finer issues found against a d
 
 Let `m` be the count of actionable findings. The top-level choice from Phase 1 selects how they are handled: `C` walks them one at a time, `A` applies the recommended resolution to every finding automatically. Letters are case-insensitive.
 
+Before the first edit to a design document, run `kb checkout <design>` and edit the file it prints. While it is checked out, re-read that file, since `kb get` prints the last checkin. Save the edits with `kb checkin <path>` after Phase 3, or when the review ends early. The document stays locked until then.
+
 Continue (`C`) walks the findings one at a time. For each finding:
 
 1. Re-read the relevant context — the design and any referenced code — and critically re-evaluate the finding. The original may have been wrong, or rendered obsolete by an earlier fix. If the finding no longer holds, say so and revise or withdraw it before presenting.
@@ -52,7 +53,7 @@ Per-item command semantics. Letters are case-insensitive. Outcomes are tracked i
 - An option letter (`A`, `B`, `C` …) — apply that specific option to the design, fully integrating it so the underlying issue is covered by the new content. Switch the Proposed Design, add the rejected option to Alternatives Considered, record the missing tradeoff or assumption — whatever the option calls for. Do not leave an Issues Discovered section; resolved items become polished design content. Track as `Fixed`. Briefly confirm what was done.
 - `R` — apply exactly what the Recommendation states, which may be a single option, a combination, or a blend. Otherwise identical to applying an option. Track as `Fixed`.
 - `N` — acknowledge and move to the next finding. Track as `Skipped`.
-- `G` — create a follow-up design document (Desi(g)n; see Design (G) below). Track as `Design: <id>`. Move to the next finding without offering an inline resolution. Omit this command unless the Ticket (T) check succeeded
+- `G` — create a follow-up design document (Desi(g)n; see Design (G) below). Track as `Design: <id>`. Move to the next finding without offering an inline resolution. Omit this command unless the Design (G) check succeeded
 - `T` — create a tk ticket for this finding (see Ticket (T) below). Track as `Ticket: <id>`. Move to the next finding without offering an inline resolution. Omit this command unless the Ticket (T) check succeeded
 - `S` — see Save (below).
 
@@ -69,7 +70,7 @@ Remediation guidance:
 - Bias recommendations toward the principled long-term design choice. Prefer changing the Proposed Design (and recording the loser in Alternatives Considered) over a local caveat that leaves the approach intact. Do not default to the smallest-diff edit
 - Apply minimal, targeted edits to integrate the resolution. Refactor surrounding text only when required to make the resolution land cleanly.
 - Integrating an alternative does not mean discarding the record. When the chosen approach changes, move the former approach into Alternatives Considered with the reason it lost — the comparison is part of the design.
-- If a resolution would be too large or would open its own decision, recommend `G` to spin it out as a design document, or `T` to spin it out as a ticket of the profile that fits the finding, when `tk` is available
+- If a resolution would be too large or would open its own decision, recommend `G` to spin it out as a design document, or `T` to spin it out as a ticket of the profile that fits the finding, whichever is offered
 
 ### Phase 3: Satisfaction Pass
 
@@ -87,9 +88,9 @@ After all findings have been processed, re-read the design with fresh eyes. Surf
 
    An issue blocks acceptance if it would make the design wrong, leave a load-bearing part of it unargued, or expose a risk with no mitigation or accepted rationale.
 
-   Do not mark `todo`. On Sound or Revise, leave a design document `draft`. Do not run `tk design mark accepted` in this session. The owner accepts with that command. `tasks:design/decompose` runs it when the owner accepts there, records `produces`, and marks the design `decomposed`. Leave a legacy design-profile ticket's status unchanged. Do not `tk mark done` it from this session. Decompose marks that ticket `done`.
+   Do not mark `todo`. On Sound or Revise, leave a design document `draft`. Accepting is the owner's decision. The decompose task (`kb get tfbphc5kts`) records it when the owner accepts there, records `produces`, and marks the design `decomposed`. Leave a legacy design-profile ticket's status unchanged. Do not `tk mark done` it from this session. Decompose marks that ticket `done`.
 
-   On Split, summarise the seam and stop. Do not create designs or change status in this turn. After the owner agrees, `tk design create` one document per independent design. `--scope` is that design's scope name, not the id. Then `start get contexts:design/writing`. Fill that guide's document under the H1 `tk design create` printed. Do not paste a second heading. Leave each `draft`. If `tk pulse mode` is `tk-driven`, `tk sync` after those body fills. Then `tk design mark superseded` on the old design document. Do not mark it before those files exist. `G` does not supersede the parent. Do not pass an unmanaged file to `tk design mark`. Leave it, and say it is leftover. A legacy design-profile ticket stays unchanged. Do not `tk mark done` it from this session.
+   On Split, summarise the seam and stop. Do not create designs or change status in this turn. After the owner agrees, load the design writing guide (`kb get uhhebe7ssp`) and create one design document per independent design, as its Placement section says. Leave each `draft`. Once they are all checked in, run `kb meta set <design> status superseded` on the old design document, and not before. `G` does not supersede the parent. An unmanaged file has no status. Leave it, and say it is leftover. A legacy design-profile ticket stays unchanged. Do not `tk mark done` it from this session.
 2. Print a summary table of all findings and their outcomes (see Remediation Summary in the Report Format). Do not prompt to save.
 
 ## Reviewer Guidance
@@ -234,7 +235,7 @@ Structure the inline review report as follows. After the header, bullet what the
 ```
 ## Design Review
 
-Design: <path>
+Design: <address or path>
 Intent: <one sentence on what the design sets out to do>
 Findings: <count by category, e.g. 1 approach, 2 tradeoff, 1 assumption>
 
@@ -273,22 +274,20 @@ When the report is saved after remediation begins, append the section below. Out
 |---|----------|---------|---------|
 | 1 | approach | Brief description | Fixed |
 | 2 | tradeoff | Brief description | Skipped |
-| 3 | decision | Brief description | Design: lib-a3 |
+| 3 | decision | Brief description | Design: x7k2m9qwtz |
 | 4 | risk | Brief description | Pending |
 ```
 
 ## Design (G)
 
-`G` requires `tk`. Offer `G` only if the Ticket (T) check succeeded. Omit it from the per-item prompt otherwise. Do not write an unmanaged design file.
+Before showing the per-item prompt, run `command -v kb`. Offer `G` only if it succeeds and the project has a design store, which is the subject's own store or the one the repository's `AGENTS.md` names. Omit it from the prompt otherwise. Do not write an unmanaged design file.
 
 When `G` is selected:
 
-1. Run `tk design create` with a title from the finding's short title. When the subject is a design document or a tk ticket, create in that subject's scope (`--scope` is the scope name, not the id). Otherwise omit `--scope` unless they named one
-2. Then `start get contexts:design/writing`. Never fetch the design guide at review start
-3. The design guide's Placement section does not apply. The path is the one `tk design create` printed
-4. Fill the document under that H1. Do not paste a second heading. Leave status `draft`. Do not mark the parent `superseded`
-5. Track as `Design: <id>` so G stays distinct from T (`Ticket: <id>`)
-6. If `tk pulse mode` is `tk-driven`, `tk sync` after the body fill
+1. Load the design writing guide with `kb get uhhebe7ssp` if it is not already loaded. Never fetch it at review start
+2. Create the design document as that guide's Placement section says, named for the finding's subject. When the subject is a design document, use its store and directory
+3. Fill the document, then `kb checkin <path>`. Leave status `draft`. Do not mark the parent `superseded`
+4. Track as `Design: <id>`, with the kb document id, so G stays distinct from T (`Ticket: <id>`)
 
 The document must be self-contained so a fresh session can pick up the design with no extra context. State the Problem, the Current State, and the Alternatives in play, and leave the Proposed Design open where deferring the approach is the point of spinning it out.
 
@@ -300,8 +299,8 @@ Per-item `T` creates one tk ticket for that finding and continues the walk. Top-
 
 When `T` is selected:
 
-1. Run `tk create` with a title from the finding's short title (per-item) or a title covering the remaining set (top-level). When the subject is a design document or a tk ticket, create in that subject's scope (`--scope` is the scope name, not the id). Otherwise omit `--scope` unless they named one
-2. Then `start get contexts:ticket/writing` if it is not already loaded. Never fetch the writing guide at start
+1. Run `tk create` with a title from the finding's short title (per-item) or a title covering the remaining set (top-level). When the subject is a tk ticket, create in that ticket's scope (`--scope` is the scope name, not the id). Otherwise omit `--scope` unless they named one
+2. Then load the ticket writing guide with `kb get z6dypgmqyz` if it is not already loaded. Never fetch the writing guide at start
 3. The writing guide's File Placement section does not apply. The path is the one `tk create` printed
 4. Fill under that H1. Do not paste a second heading
 5. Fill the profile that fits the finding or gap. Do not mix two full spines
@@ -335,7 +334,7 @@ Display at the end of Phase 1. Include the Ticket line only if the Ticket (T) ch
 
 ### Per-item Prompt
 
-Display after presenting each finding. Include Ticket and Desi(g)n only if the Ticket (T) check succeeded.
+Display after presenting each finding. Include Ticket only if the Ticket (T) check succeeded, and Desi(g)n only if the Design (G) check succeeded.
 
 ```
 (R)ecommended  (N)ext  Desi(g)n  (T)icket  (S)ave

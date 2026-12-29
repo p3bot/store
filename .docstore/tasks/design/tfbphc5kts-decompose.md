@@ -4,7 +4,7 @@ Analyse a polished design and the surrounding codebase, find the natural seams, 
 
 This task sits after the owner has accepted the design. The question is how to carve that design into tickets a fresh-session agent can act on one at a time.
 
-IMPORTANT: Run `start get contexts:ticket/writing` before proposing or writing any ticket document. That guide defines profiles, sections, and how a ticket must stand alone. Output is implement tickets, and investigate or decide when those are the honest units. Do not require every output ticket to have all nine implement sections.
+IMPORTANT: Read the ticket writing guide (`kb get z6dypgmqyz`) before proposing or writing any ticket document. That guide defines profiles, sections, and how a ticket must stand alone. Output is implement tickets, and investigate or decide when those are the honest units. Do not require every output ticket to have all nine implement sections.
 
 ## Goal
 
@@ -94,19 +94,17 @@ If the design is a focused feature, a localised change, or a tightly coupled set
 
 ### Phase 1: Orient
 
-1. Identify the design from the user's instructions. If they named an id, run `tk design get <id>`. `design_id:` and no path: stop. Do not `tk mark`. Do not run `tk get`. A path with `parse_error:` for that id: stop. The fence is quarantined. Do not mark, do not edit the fence, and do not run the design session or the review. `parse_error: N unparseable` does not quarantine the file just fetched. A path with no per-id `parse_error:` is the design document. Unknown design id: run `tk get <id>`. A path is a legacy design-profile ticket. If they named a path, use it. If they asked you to find it, look where they pointed. Otherwise ask. One design may span multiple files. Input is a design document, a legacy design-profile ticket, or a leftover unmanaged design document.
+1. Identify the design from the user's instructions. If they named a kb address or document id, run `kb get <design>`, and `kb meta get <design> status` for its status. If they named a tk ticket id, run `tk get <id>` for a legacy design-profile ticket. If they named a path, use it. A design still held in tk, which `tk design get <id>` finds and `tk get` does not, or whose path is under a tk scope's `design/`: stop, and tell the owner to move it to the design store first. If they asked you to find it, look where they pointed, or run `kb search <terms>`. Otherwise ask. One design may span multiple files. Input is a design document, a legacy design-profile ticket, or a leftover unmanaged design document.
 
-2. If a path is under `design/`, run `tk design get` on the full id in its filename before treating it as the design. The id is the first two hyphen-separated tokens (`design/library-h2h7-leave-draft.md` → `library-h2h7`). Scope and short id contain no hyphen; the slug may. `design_id:` and no path: stop. Do not `tk mark`. A path with `parse_error:` for that id: stop. The fence is quarantined. Do not mark, do not edit the fence, and do not decompose. `parse_error: N unparseable` does not quarantine the file just fetched. A path with no per-id `parse_error:` is the design. A path that is not under `design/` stays the legacy ticket or unmanaged file from step 1.
+2. Read every named design. Confirm the design is ready for decomposition. A design document must be `accepted`. If it is `draft`, stop unless the owner explicitly accepts the design in this session. Then `kb meta set <design> status accepted` and continue. If it is `decomposed` or `superseded`, stop and say so. A legacy ticket has no design status. If the design still has unresolved architectural decisions, open alternatives, or contradictions, stop and say so. Point the owner at design review rather than inventing ticket boundaries around unfinished design.
 
-3. Read every named file. Confirm the design is ready for decomposition. A design document must be `accepted`. If it is `draft`, stop unless the owner explicitly accepts the design in this session. Then `tk design mark accepted` and continue. If it is `decomposed` or `superseded`, stop and say so. A legacy ticket has no design status. If the design still has unresolved architectural decisions, open alternatives, or contradictions, stop and say so. Point the owner at design review rather than inventing ticket boundaries around unfinished design.
-
-4. Load the ticket writing guide:
+3. Load the ticket writing guide:
 
    ```bash
-   start get contexts:ticket/writing
+   kb get z6dypgmqyz # p3bot:guides/ticket/writing
    ```
 
-5. Read repo-level agent instructions (`AGENTS.md` and equivalents) and note any existing ticket conventions (location, numbering, naming).
+4. Read repo-level agent instructions (`AGENTS.md` and equivalents) and note any existing ticket conventions (location, numbering, naming).
 
 ### Phase 2: Analyse
 
@@ -155,15 +153,15 @@ Approval may adjust boundaries, merge or split candidates, change order, or rena
 
 Once the owner accepts the breakdown:
 
-1. Follow `start get contexts:ticket/writing` for profiles, structure, and principles.
+1. Follow the ticket writing guide for profiles, structure, and principles.
 2. Write one ticket document per accepted ticket, using the profile that fits that unit.
-3. When `command -v tk` succeeds and they did not ask for an unmanaged path, `tk create` each accepted follow-up. `--scope` is the design's scope name, not the design id or a ticket id. Fill under the H1. Unmanaged File Placement does not apply. Otherwise use the writing guide's unmanaged File Placement.
-4. Each document must stand alone. Reference the design and relevant design records in References. Do not assume the next agent has read sibling tickets — state only what that ticket needs, including which dependency tickets must already be done.
+3. When `command -v tk` succeeds and they did not ask for an unmanaged path, `tk create` each accepted follow-up. Create it in the scope of the repository it changes. `--scope` is the scope name, not a ticket id. If the scope is not clear, ask. Fill under the H1. Unmanaged File Placement does not apply. Otherwise use the writing guide's unmanaged File Placement.
+4. Each document must stand alone. Reference the design and relevant design records in References, a kb document by its id with its address beside it. Do not assume the next agent has read sibling tickets — state only what that ticket needs, including which dependency tickets must already be done.
 5. Encode dependencies across the set (Implementation Plan order on implement tickets, and in any frontmatter or index the repo uses).
 6. Right-size sections per ticket. A small ticket omits empty sections. Do not force nine implement sections onto investigate or decide units.
-7. If the design is a design document, `tk design meta add <design-id> produces <full-ticket-id>` for each follow-up after that ticket exists, then `tk design mark decomposed <design-id>`. If the design is a legacy design-profile ticket, `tk mark done` on it. An unmanaged file has no status to mark
+7. If the design is a design document, `kb meta add <design> produces <full-ticket-id>` for each follow-up after that ticket exists, then `kb meta set <design> status decomposed`. If the design is a legacy design-profile ticket, `tk mark done` on it. An unmanaged file has no status to mark
 8. Report what was written: paths or ids, titles, profiles, dependency order, and any open questions still owned by the human
-9. Tell the owner to run the trace task, `start task tasks:design/trace <design-id>` in a fresh session or `start get tasks:design/trace` in this one. Do not enter it from this task
+9. Tell the owner to run the trace task on this design, in a fresh session or this one. An agent loads it with `kb get h4g76becj4`. Do not enter it from this task
 
 If the owner wants only the plan and will write tickets later, stop after Phase 4. Do not mark the design `decomposed` or `done`. Leave a design document `accepted` if the owner already accepted it, and `draft` if they have not. Do not tell them to run trace. Trace needs the tickets.
 
@@ -174,7 +172,7 @@ If the owner wants only the plan and will write tickets later, stop after Phase 
 
 ## Design sources
 
-- <path> — <one-line role>
+- <address or path> — <one-line role>
 
 ## Codebase read
 
@@ -251,10 +249,10 @@ Surface the disagreement in Open Questions or in Coverage. Do not paper over it 
 
 | Stage | Task |
 |-------|------|
-| Design still being written | `contexts:design/writing`, then `contexts:design/cover` |
-| Soundness of an accepted-or-draft design | `tasks:design/review` |
+| Design still being written | `kb get uhhebe7ssp`, then `kb get rp8dwn779r` |
+| Soundness of an accepted-or-draft design | `kb get w7aq56fjse` |
 | Design accepted, need ticket boundaries | this task |
-| Tickets written, need the design carried into them | `tasks:design/trace` |
+| Tickets written, need the design carried into them | `kb get h4g76becj4` |
 | One ticket needs a quality check | `tasks:ticket/review` |
 | Ticket ready to build | `tasks:ticket/build` |
 

@@ -2,12 +2,15 @@ name: "p3bot"
 fields: {
 	status: {
 		type: "enum"
-		values: ["draft", "accepted", "superseded"]
+		values: ["draft", "accepted", "decomposed", "superseded"]
 	}
 	summary: {
 		type: "text"
 	}
 	tags: {
+		type: "list"
+	}
+	produces: {
 		type: "list"
 	}
 	related: {

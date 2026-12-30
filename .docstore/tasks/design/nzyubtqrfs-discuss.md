@@ -21,7 +21,7 @@ Identify the design from the user's instructions. If they named a kb address or 
 Read the design thoroughly. Look at the code it touches. Check whether the design is already built or redundant: the code already does it, another design or ticket covers it, or the need has gone.
 
 ```bash
-kb get uhhebe7ssp # p3bot:guides/design/writing
+kb get uhhebe7ssp # p3doc:guides/design/writing
 ```
 
 Brief against that guide's Document section. This is a brief, not a review. Do not raise findings; soundness is the design review task.
@@ -65,7 +65,7 @@ Stay with the user. Discuss. Update the file only after they approve the change.
 When the discussion settles decisions the document lacks:
 
 ```bash
-kb get rp8dwn779r # p3bot:tasks/design/cover
+kb get rp8dwn779r # p3doc:tasks/design/cover
 ```
 
 Do not change the design's status. Accepting is the owner's decision, and decompose records it when the owner accepts there. Leave a legacy design-profile ticket's status unchanged.
@@ -73,11 +73,11 @@ Do not change the design's status. Accepting is the owner's decision, and decomp
 When they want a soundness review:
 
 ```bash
-kb get w7aq56fjse # p3bot:tasks/design/review
+kb get w7aq56fjse # p3doc:tasks/design/review
 ```
 
 When the owner accepts and wants tickets:
 
 ```bash
-kb get tfbphc5kts # p3bot:tasks/design/decompose
+kb get tfbphc5kts # p3doc:tasks/design/decompose
 ```

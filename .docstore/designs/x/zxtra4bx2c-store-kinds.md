@@ -85,12 +85,12 @@ A store is a repository and a directory at its root. Whoever creates the store c
 - Registering a repository again adds the stores that are new in it, and corrects the directory of one that was moved, which its name identifies. The others are left as they are
 - A sync that finds a store that is not registered says so, and never registers it
 - Creating a store in a repository that already holds others adds a directory to it. A directory that already exists is refused
-- Store names are unique on a machine. A second store of the same name needs an alias, as now
+- Store names are unique on a machine, whatever the kind and repository, so an address means one store in every tool. A second store of the same name needs an alias, as now
 - Whatever is kept for a store and names only its repository today, such as sync state and the check on a changed lock driver, covers the stores that share the clone
 
 ### One list of stores
 
-Every tool uses one Layout, named `docstore`. It is not named `p3bot`, because the installer owns that directory. Each tool keeps its own settings in its own config directory.
+Every tool uses one Layout, named `docstore`. It is not named `p3bot`, because the installer owns that directory. Each tool keeps its own settings in its own config directory, so kb's stay in `~/.config/kb/config.cue` while the registry moves from there to `~/.config/docstore/registry.cue`. Editing copies are under `~/.agents/p3bot/docstore/`, which an agent permission for `~/.agents/p3bot` already covers.
 
 A shared Layout gives one registry, one index, and one set of checkouts, so a document has at most one live checkout on a machine whichever tool made it.
 
@@ -115,7 +115,7 @@ Error: tk4m9x2pqa is a ticket, in store p3tk, not a document
 
 `docstore` reports the kind, and each tool words the fix. `x` therefore does not know which tool serves a kind.
 
-Two tools can serve one kind. start reads documents, as kb does.
+Two tools can serve one kind. start reads documents, as kb does, and is expected to use the module directly and not run kb.
 
 Store management crosses kinds because a tool must be able to repair what it reports, such as a missing store that another one depends on.
 
@@ -157,7 +157,7 @@ Store management crosses kinds because a tool must be able to repair what it rep
 2. Several stores in one repository, and finding and registering all of them
 3. The shared Layout, with kb moved to it
 
-The existing store gains its `format` and `kind` through a config checkout, which opens a config that is not valid. kb's old state is not migrated: end every live checkout, then register the store again.
+The owner adds `format` and `kind` to the one existing store, `p3doc`, by hand after the tickets are built. No ticket covers it. It belongs right before the switch to the new kb: today's kb refuses every write to a store with a key it does not know, and the new one cannot register a store without them. kb's old state is not migrated: end every live checkout first, and register the store again after.
 
 ## References
 
@@ -169,5 +169,6 @@ The existing store gains its `format` and `kind` through a config checkout, whic
 - x: the kind in `config.cue`, and removal of the fixed directory and extension
 - x: a store as a repository and a chosen directory, with a shared clone, and finding and registering every store in a repository
 - x: one kind for each tool in every read and change, with the error for another kind, and the kind of each linked document
-- kb: require a directory when a store is created
+- kb: a required directory argument for `kb store init`, whose name stays
+- kb: refuse a document of another kind with a fix that names the tool for it
 - kb: pass its kind, use the shared Layout, and correct the paths in its README, `AGENTS.md`, help, and skill

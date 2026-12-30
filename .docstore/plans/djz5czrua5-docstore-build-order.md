@@ -42,9 +42,9 @@ From step 2 until step 4 is done, no document in p3doc can be changed. Do the st
 ## Progress
 
 - Store kinds: draft, reviewed and sound, not accepted
-- Document includes: draft, not reviewed
+- Document includes: draft, reviewed and sound, not accepted. Its review replaced `kind.title` with `kind.syntax` in store kinds
 - Store depends: draft, not reviewed
 
-Next action: review document includes in a fresh session.
+Next action: review store depends in a fresh session.
 
 Update this section when a step is done. Delete this plan when all three designs are built and p3doc is switched.

@@ -101,7 +101,7 @@ If the design is a focused feature, a localised change, or a tightly coupled set
 3. Load the ticket writing guide:
 
    ```bash
-   kb get z6dypgmqyz # p3bot:guides/ticket/writing
+   kb get z6dypgmqyz # p3doc:guides/ticket/writing
    ```
 
 4. Read repo-level agent instructions (`AGENTS.md` and equivalents) and note any existing ticket conventions (location, numbering, naming).

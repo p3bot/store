@@ -37,15 +37,14 @@ From step 2 until step 4 is done, no document in p3doc can be changed. Do the st
 
 ## Points for review to settle
 
-- tk cannot read ticket templates from p3doc when each tool reads only its own kind. Either they live in the ticket store, or tk needs an exception
 - The current oi design runs a script without opening its store. Store depends needs a missing dependency to stop a script before it starts. The update of the oi design must settle how
 
 ## Progress
 
-- Store kinds: draft, not reviewed
+- Store kinds: draft, reviewed and sound, not accepted
 - Document includes: draft, not reviewed
 - Store depends: draft, not reviewed
 
-Next action: review store kinds in a fresh session.
+Next action: review document includes in a fresh session.
 
 Update this section when a step is done. Delete this plan when all three designs are built and p3doc is switched.

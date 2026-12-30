@@ -46,6 +46,7 @@ Each entry is a store's own name and its repository. The name says which store, 
 - A store cannot list itself. Two stores may list each other
 - Only a store's own entries are checked, not those of the stores it lists
 - An alias does not satisfy or break an entry: the store's own name is compared
+- A config checkin refuses a new entry whose repository is registered on the machine and holds no store of that name. When the repository is not registered there, the entry is accepted, and the checkin says that it could not be checked
 
 ### When one is missing
 
@@ -65,6 +66,8 @@ Registering must work because two stores can depend on each other, and one has t
 Links must work because a command on one store looks for links in every store, so an incomplete one would otherwise stop commands on documents that have nothing to do with it. A link shows only an address, a title, and a kind. The store is on the machine, so its links are known, and leaving them out would suggest that nothing links to a document.
 
 The error names every missing store, and its fix registers them.
+
+When the entry's repository is registered and holds no store of that name, the entry is wrong, by a mistake or because the store was renamed since. Registering again would change nothing, so the error is a different one: it lists the stores the repository does hold, and its fix is to correct the entry.
 
 A read by id looks in every store. It fails only when the store that holds the document lacks a dependency, so one incomplete store does not stop reads from the others. A listing or search that covers several stores fails when one of them is incomplete, as it already does for one that cannot be read, rather than leave results out. Naming the other stores narrows it.
 

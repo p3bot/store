@@ -17,7 +17,7 @@ If this session has no design document, stop.
 Use the document shape already loaded from the design writing guide. When this session has not loaded it:
 
 ```bash
-kb get uhhebe7ssp # p3bot:guides/design/writing
+kb get uhhebe7ssp # p3doc:guides/design/writing
 ```
 
 Place each item in the section that owns it. Do not start another writing session. Do not fetch this task again when that guide's Handoff says to.

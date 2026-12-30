@@ -138,7 +138,7 @@ Leave the design `draft`. Do not mark it `accepted` or `decomposed` in this sess
 After the document is written and left `draft`, in this session:
 
 ```bash
-kb get rp8dwn779r # p3bot:tasks/design/cover
+kb get rp8dwn779r # p3doc:tasks/design/cover
 ```
 
 Follow that document to the end. Then this writing session is done.

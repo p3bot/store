@@ -68,6 +68,10 @@ A tool passes `docstore` the definition of its own kind: the values above, which
 
 There are no defaults. A tool that leaves out the name or the directory is refused, as is a config with no kind.
 
+Once a store has a kind, a config checkin that changes any part of it is refused, since a new extension would leave every document in the store unrecognised. Adding the kind to a config that has none is allowed.
+
+A store is always read by the kind in its own config. A tool is refused a store whose kind has the name of the tool's own and another extension or title rule, because one of the two is wrong and neither can be assumed.
+
 ### Store and repository
 
 A store is a repository and a directory at its root. The usual directories are `.docstore/`, `.tickets/`, and `.scripts/`. Each has its own `config.cue`, metadata fields, and lock policy.
@@ -120,6 +124,7 @@ A write to another kind is refused, and the error names the kind. Checkin and di
 
 ## Risks and Mitigations
 
+- A push made with git directly changes a store's kind, which the checkin refusal cannot stop. The tool that owns the kind then refuses the store, and doctor reports the mismatch when that tool runs it
 - A place that assumes one store for each repository is missed, and two stores share state they should not. Tests hold two stores of different kinds in one repository for every operation
 - Code outside `docformat` still tests for `.md`. The extension is removed as a constant, so what depends on it does not compile
 

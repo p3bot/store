@@ -29,6 +29,7 @@ Non-Goals:
 - Several extensions in one store
 - Binary documents. A binary file is an attachment
 - Moving tk, oi, or start onto `docstore`. Each needs its own design
+- Creating the ticket and script stores of p3bot, `p3tk` and `p3scr`. They come later, with those tools
 - History and restore of documents
 
 ## Current State

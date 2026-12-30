@@ -44,7 +44,7 @@ Read each ticket's status. Edit only a ticket in `draft`, `backlog`, or `todo`. 
 Before the first edit to a ticket, load the ticket writing guide when this session has not loaded it:
 
 ```bash
-kb get z6dypgmqyz # p3bot:guides/ticket/writing
+kb get z6dypgmqyz # p3doc:guides/ticket/writing
 ```
 
 ## Passes

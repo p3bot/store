@@ -41,10 +41,10 @@ From step 2 until step 4 is done, no document in p3doc can be changed. Do the st
 
 ## Progress
 
-- Store kinds: draft, reviewed and sound, not accepted
+- Store kinds: decomposed on 2026-12-31 into x-hjzg, x-ptyx, x-qbjy, and kb-r36b. None is built
 - Document includes: draft, reviewed and sound, not accepted. Its review replaced `kind.title` with `kind.syntax` in store kinds
 - Store depends: draft, reviewed and sound, not accepted
 
-Next action: the user accepts store kinds, then decompose it.
+Next action: trace store kinds into its tickets in a fresh session, with `start task tasks:design/trace zxtra4bx2c`. Then build the three `x` tickets.
 
 Update this section when a step is done. Delete this plan when all three designs are built and p3doc is switched.

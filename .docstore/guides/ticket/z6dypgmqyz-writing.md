@@ -120,7 +120,7 @@ Matcher name for a design document or a legacy design-profile ticket. The identi
 Do not write this shape from this guide. Done when the shape is closed enough to decompose or to stop.
 
 ```bash
-kb get uhhebe7ssp # p3bot:guides/design/writing
+kb get uhhebe7ssp # p3doc:guides/design/writing
 ```
 
 That guide owns the document, placement, and status. A legacy design-profile ticket stays a ticket until it is migrated. Decompose of that ticket still ends with `tk mark done`. New design work is a document in the project's design store.

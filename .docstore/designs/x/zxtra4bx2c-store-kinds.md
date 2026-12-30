@@ -2,7 +2,7 @@
 
 ## Summary
 
-`docstore` manages stores of any kind of text document, not only markdown. Each store declares its kind in its `config.cue`: a name, a file extension, and how titles are read. A store is a directory in a repository, so one repository can hold documents, tickets, and scripts as separate stores. Every tool built on `docstore` shares one list of stores on a machine, with one clone of each repository and one index. Each tool reads and changes only its own kind. Links between documents, and the management of stores, work across every kind.
+`docstore` manages stores of any kind of text document, not only markdown. Each store declares its kind in its `config.cue`: a name, a file extension, and the syntax of its text. A store is a directory in a repository, so one repository can hold documents, tickets, and scripts as separate stores. Every tool built on `docstore` shares one list of stores on a machine, with one clone of each repository and one index. Each tool reads and changes only its own kind. Links between documents, and the management of stores, work across every kind.
 
 ## Problem
 
@@ -17,7 +17,7 @@ Settling this while kb is the only consumer, on one machine, costs least.
 
 Goals:
 
-- A tool defines its kind, and `docstore` holds no rule that is only true of markdown documents
+- A tool defines its kind, and `docstore` applies a markdown rule only to a store that declares markdown
 - One hosted repository can hold several stores
 - A store registered once is known to every tool
 - A document can link to one of any kind, and any tool can check that the target exists
@@ -59,14 +59,14 @@ name: "p3scr"
 kind: {
 	name:      "script"
 	extension: ""
-	title:     "none"
+	syntax:    "plain"
 }
 ```
 
 - `format` always has this value. It is how a store is told from another program's `config.cue`
 - `kind.name` is what the tools match on: `document`, `ticket`, `script`
 - `kind.extension` is that of every document in the store, with its dot, or empty for none
-- `kind.title` is `markdown`, the first level-one heading, or `none`
+- `kind.syntax` is `markdown` or `plain`, and says what language the text is in. Every rule that depends on the language follows from it. A markdown document's title is its first level-one heading, and a plain one has no title. `document-includes` adds the rules for includes
 
 The kind is data in the store, not only an argument from the tool, because any tool may be the one that indexes a store. kb must be able to index a ticket store exactly as tk would.
 
@@ -76,7 +76,7 @@ There are no defaults. A tool that leaves out the name is refused, as is a confi
 
 Once a store has a kind, a config checkin that changes any part of it is refused, since a new extension would leave every document in the store unrecognised. Adding the kind to a config that has none is allowed.
 
-A store is always read by the kind in its own config. A tool is refused a store whose kind has the name of the tool's own and another extension or title rule, because one of the two is wrong and neither can be assumed.
+A store is always read by the kind in its own config. A tool is refused a store whose kind has the name of the tool's own and another extension or syntax, because one of the two is wrong and neither can be assumed.
 
 ### Store and repository
 
@@ -158,6 +158,8 @@ Doctor reports an old lock of any kind. The fix for one of another kind names th
 - One store for everything, with documents, tickets, and scripts as top-level directories. It needs the least code. It lost because a store has one set of metadata fields, and the `status` of a ticket and of a design take different values
 - The shared Layout under the installer's name, `p3bot`, or in a directory below it. All of p3bot would be in one place, but two programs would own one directory, and clearing the installer's files could delete the only copy of a local store
 - The kind known only to the tool that passes it, with a title function. It lost because a shared index is built by whichever tool reads first, which could not title another tool's documents
+- A key for the title rule alone, `kind.title`. It lost because includes also depend on whether the text is markdown, and a title rule does not say that. Both keys together would allow a plain store with markdown titles, which makes no sense
+- The first comment of a script as its title. A link from another store would show more than the script's name. It lost because scripts are to have a description in their metadata, which the comment would repeat and drift from, the first comment is often a linter directive or a licence, and each language needs its own comment rule
 - A fixed table of kinds in `x`. A new kind would need a release of `x` before any tool could use it
 - A fixed directory for each kind, or one that the tool sets. Stores could be found by name alone. It lost because the user should decide how their repository is laid out, and one kind could then have only one store in a repository
 - Registering only the running tool's kind, or asking for a store's name when there are several. Neither adds a store that was not asked for. The first registers one repository once for each tool, and leaves kb unable to fix a missing ticket store. The second adds a step to every registration
@@ -210,6 +212,7 @@ The owner adds `format` and `kind` to the one existing store, `p3doc`, by hand a
 ## References
 
 - `doc/docstore`, `doc/docformat`, and `doc/docindex` in `github.com/p3bot/x` at v0.18.0
+- `kb get as5nemd4rc` (document-includes): the include rules that follow from the syntax
 - `oi-ydtv`, Script Runner and Agent Approval: the origin of `Kind` and of a store as a repository and a directory. It is out of date, and this design replaces what it says about `docstore`, its separate Layout included
 
 ## Follow-up

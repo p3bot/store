@@ -2,7 +2,7 @@
 
 ## Summary
 
-`docstore` manages stores of any kind of text document, not only markdown. Each store declares its kind in its `config.cue`: a name, a file extension, and how titles are read. A store is a directory in a repository, so one repository can hold documents, tickets, and scripts as separate stores. Every tool built on `docstore` shares one list of stores on a machine, with one clone and one index. Each tool lists, searches, and writes only its own kind, and can look up a document of any kind by its id or address.
+`docstore` manages stores of any kind of text document, not only markdown. Each store declares its kind in its `config.cue`: a name, a file extension, and how titles are read. A store is a directory in a repository, so one repository can hold documents, tickets, and scripts as separate stores. Every tool built on `docstore` shares one list of stores on a machine, with one clone and one index. Each tool reads and changes only its own kind. Links between documents, and the management of stores, work across every kind.
 
 ## Problem
 
@@ -20,8 +20,8 @@ Goals:
 - A tool defines its kind, and `docstore` holds no rule that is only true of markdown documents
 - One repository can hold several stores
 - A store registered once is known to every tool
-- Any tool can resolve any registered document by id, and see what links to it
-- A listing or search in one tool never shows another tool's kind, and oi never runs a document that is not a script
+- A document can link to one of any kind, and any tool can check that the target exists
+- A tool never shows, changes, or runs a document of another kind, and says what the document is when given one
 
 Non-Goals:
 
@@ -94,19 +94,30 @@ Every tool uses one Layout, named `docstore`. It is not named `p3bot`, because t
 
 A shared Layout gives one registry, one index, and one set of checkouts, so a document has at most one live checkout on a machine whichever tool made it.
 
-### What each tool sees
+### What each tool can do
+
+A tool works with one kind, for reading and for changes. Links and store management cross kinds.
 
 | Operation | Stores covered |
 | --- | --- |
-| List and search | The tool's own kind |
-| Resolve a path fragment | The tool's own kind |
-| Read by full id or exact address | Every kind |
-| Relations and back-links | Every kind |
-| Create, checkout, and every other write | The tool's own kind |
+| List, search, and resolve a path fragment | The tool's own kind |
+| Read, create, check out, and every other change | The tool's own kind |
 | Run, in oi | The tool's own kind |
-| Register, forget, sync, doctor | Every kind |
+| Relations and back-links | Every kind. A linked document is shown by its address, title, and kind, never its text |
+| Register, forget, sync, doctor, and the store's config | Every kind |
 
-A write to another kind is refused, and the error names the kind. Checkin and discard follow the same rule, since the copy was made by the tool that owns the kind.
+Given the id or address of another kind, a tool refuses and says what it is, never that it was not found:
+
+```text
+Error: tk4m9x2pqa is a ticket, in store p3tk, not a document
+  Fix:  run tk get tk4m9x2pqa
+```
+
+`docstore` reports the kind, and each tool words the fix. `x` therefore does not know which tool serves a kind.
+
+Two tools can serve one kind. start reads documents, as kb does.
+
+Store management crosses kinds because a tool must be able to repair what it reports, such as a missing store that another one depends on.
 
 ## Alternatives Considered
 
@@ -117,10 +128,13 @@ A write to another kind is refused, and the error names the kind. Checkin and di
 - A fixed table of kinds in `x`. A new kind would need a release of `x` before any tool could use it
 - A fixed directory for each kind, or one that the tool sets. Stores could be found by name alone. It lost because the user should decide how their repository is laid out, and one kind could then have only one store in a repository
 - Registering only the running tool's kind, or asking for a store's name when there are several. Neither adds a store that was not asked for. The first registers one repository once for each tool, and leaves kb unable to fix a missing ticket store. The second adds a step to every registration
+- Reading any kind by id from any tool. An agent could follow a link without changing tools, and could read a ticket on a machine without tk. It lost because each tool shows its own kind better than raw text does, and one rule for reading and changing is simpler than a table of exceptions
+- Changing any kind from any tool. It lost because a tool has rules of its own, such as oi ending the approval of a changed script, which another tool would not apply
 - One repository for each kind, with no directory setting. It would keep a store equal to a repository, but forces three repositories on every project that wants all three
 
 ## Tradeoffs
 
+- A ticket cannot be read on a machine without tk, nor a script without oi. The error says which tool is needed
 - Tools are upgraded together. A state format change made by one tool stops an older build of another with `UPGRADE_REQUIRED`. This is a continuing cost, accepted because the `p3bot` installer can update all of them
 - Every tool indexes every kind, so a first read after a sync can do work for stores the tool does not list
 - Stores in one repository share its access rules, history, and branch. Scripts that agents run are safer in a repository of their own, since anyone who can push a document could otherwise change them
@@ -154,6 +168,6 @@ The existing store gains its `format` and `kind` through a config checkout, whic
 
 - x: the kind in `config.cue`, and removal of the fixed directory and extension
 - x: a store as a repository and a chosen directory, with a shared clone, and finding and registering every store in a repository
-- x: kinds in list, search, resolution, and writes
+- x: one kind for each tool in every read and change, with the error for another kind, and the kind of each linked document
 - kb: require a directory when a store is created
 - kb: pass its kind, use the shared Layout, and correct the paths in its README, `AGENTS.md`, help, and skill

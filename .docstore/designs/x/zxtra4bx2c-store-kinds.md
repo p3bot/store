@@ -106,6 +106,7 @@ A write to another kind is refused, and the error names the kind. Checkin and di
 
 - A list of stores for each tool. Each could be upgraded alone, and scripts would stay out of `kb search` with no filter. It lost because a tool could not check a relation into another tool's store or tell whether that store is registered, every store would be registered and cloned once for each tool, and two tools could check out one document
 - One store for everything, with documents, tickets, and scripts as top-level directories. It needs the least code. It lost because a store has one set of metadata fields, and the `status` of a ticket and of a design take different values
+- The shared Layout under the installer's name, `p3bot`, or in a directory below it. All of p3bot would be in one place, but two programs would own one directory, and clearing the installer's files could delete the only copy of a local store
 - The kind known only to the tool that passes it, with a title function. It lost because a shared index is built by whichever tool reads first, which could not title another tool's documents
 - A fixed table of kinds in `x`. A new kind would need a release of `x` before any tool could use it
 - One repository for each kind, with no directory setting. It would keep a store equal to a repository, but forces three repositories on every project that wants all three

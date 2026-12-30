@@ -69,6 +69,8 @@ A read by id looks in every store. It fails only when the store that holds the d
 
 - A warning only. Reading would go on, since a document's own text is complete. It lost because a dependency that may be missing is not one, and an agent would follow a document whose references lead nowhere. A store that is only mentioned is left out of the list instead
 - An error only for scripts, and a notice for documents. It gives one key two meanings
+- A search across stores that shows results from the complete ones, with a notice of the one left out. An agent that misses the notice takes a missing result for no result
+- A search that covers an incomplete store too, and an error only when one of its documents is opened. Nothing is hidden, but the rule then has an exception
 - Refusing to register an incomplete store. Two stores that depend on each other could never be registered
 - A list of repositories without names. A repository can hold several stores, and the error could not say which is needed
 - A name and a kind for each entry. The name already identifies the store

@@ -92,7 +92,7 @@ The human-time cost-benefit calculation underestimates how much you can do well 
 Read the ticket document end-to-end before changing the target system or rewriting the body.
 
 ```bash
-kb get z6dypgmqyz # p3bot:guides/ticket/writing
+kb get z6dypgmqyz # p3doc:guides/ticket/writing
 ```
 
 Run that guide's matcher and stub test. Do not paste a second copy.
@@ -111,7 +111,7 @@ Work the matched profile. Keep the target in a working state between steps when 
 - design:
 
   ```bash
-  kb get uhhebe7ssp # p3bot:guides/design/writing
+  kb get uhhebe7ssp # p3doc:guides/design/writing
   ```
 
   Run that session against this document. Fill the existing file; do not create a second document. Leave a design document `draft`. Do not mark it `accepted` or `decomposed` in this session. Leave a legacy design-profile ticket's status unchanged. Do not `tk mark done` it from this session. If the shape is already closed enough to decompose or to stop, do not rerun the session. Report that the owner must accept it, then decompose. Decompose sets `accepted` when the owner accepts there

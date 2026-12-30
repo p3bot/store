@@ -33,7 +33,7 @@ Non-Goals:
 - The index holds the body of every document, and a table of the relations between documents. Relations hold ids. Nothing reads links from body text
 - `docindex` has a parser for code fences, used to find a title
 - `Delete` reports the documents whose relations name the deleted one, and doctor reports a relation to a missing document
-- A hosted store is a blobless clone, so the content a read needs may have to be fetched
+- A hosted store is a blobless clone. Indexing it first fetches every document at its head, so a read at the indexed commit finds them all in the clone
 - `kb get` promises the document exactly as committed
 
 ## Proposed Design
@@ -47,19 +47,21 @@ Non-Goals:
 - The token starts in the first column and is alone on its line. Anywhere else it is ordinary text
 - The id is a full id. An address or a fragment is refused, since a move changes the one and a new document can make the other ambiguous
 - Everything after `#` is a label for people reading the source. It is optional, and is never checked or used to find the document
-- In a markdown store a token in a code fence is ordinary text, so a document can show one. Other kinds have no fences and no escape
+- In a markdown store a token in a code fence is ordinary text, so a document can show one. A plain store has no fences and no escape
 - A line that starts with `{{docstore` and is not a valid token is an error, never ordinary text
 
 The token names the shared store format and not a command, because it is saved in documents that several tools read.
 
 ### Expansion
 
+A store is markdown or plain by the `kind.syntax` in its `config.cue`, which `store-kinds` defines.
+
 The line is replaced by the text of the included document, ending in one newline.
 
-- In a markdown store its title heading is dropped, and its other headings are kept at the level written
-- In any other kind a first line that starts with `#!` is dropped, and nothing else
+- In a markdown store nothing is removed or changed, the title heading included. Whoever writes the documents decides what headings the result has, and a document meant only for inclusion can have none
+- In a plain store a first line that starts with `#!` is dropped, and nothing else
 - An included document may include others. A document that includes itself, directly or through others, is an error
-- The expanded text has a size limit, fixed in `docstore`. Passing it is an error
+- The expanded text has a size limit of 1 MiB, fixed in `docstore`. Passing it is an error. It guards only against runaway nesting, and is far above the text an agent could usefully read
 - Every part is read at the same commit. This is possible because all of them are in one store
 
 `docstore` offers three operations to a tool:
@@ -74,15 +76,17 @@ A failed expansion is an error, and never text with a notice beside it. A tool s
 
 ### Index
 
-The index records which documents each document includes. This finds what must be fetched before a read, and answers what includes a document. Search covers source text, so included text is found only in the document that owns it.
+The index records which documents each document includes. This answers what includes a document, for the check on delete and for `kb meta get`. Search covers source text, so included text is found only in the document that owns it.
 
 ### Writes
 
-- Checkin refuses an include that the edit adds when its target is not in the store, when it makes a cycle, or when the expanded text is too large. A broken include that was there before does not block the edit
+- Checkin refuses a line that the edit adds when it starts with `{{docstore` and is not a valid token. The fix shows the correct form, since an agent that names documents by address will write one here
+- Checkin refuses an include that the edit adds when its target is not in the store, when it makes a cycle, or when the document's expanded text is too large
+- A malformed token or a broken include that was there before does not block the edit
 - Delete refuses a document that another one includes, and names those that do. The `--force` that `kb delete` always needs does not override this: the includes are removed first
-- Both checks are made against the commit being written on, so another writer cannot slip a change between the check and the write
+- Every check is made against the commit being written on, so another writer cannot slip a change between the check and the write
 
-A push made with git directly can still break an include. Reads then fail, and doctor reports it as an error.
+Two things can still break a read: a push made with git directly, and text that grows, in a document or in one it includes, until the expanded text passes the size limit. Reads then fail, and doctor reports it as an error.
 
 Checkout, diff, and checkin always hold source text.
 
@@ -106,6 +110,8 @@ Approval must cover the expanded text. A hash of the script's own file does not 
 - `{{include <id>}}`. It is shorter, but Helm uses the same word, so a document about Helm could be refused
 - `{{kb get <id>}}`. A reader that does not expand it still sees a command to run. It puts one tool's name in a format that tools without kb also read
 - Includes from any registered store. It suits a private store that builds on a public one. It lost because a document would then fail to read wherever the other store is not registered, its parts would come from different commits, and writers of the other store could change it. References serve this need
+- Dropping the title heading of an included document. A document with a title could be included without a second level-one heading in the result. It lost because it changes text without being asked, and the writer already controls the headings of both documents
+- A check at each checkin of every document that includes the edited one. No checkin could then make another document too large. It lost because every edit to a shared document would cost more, for a limit that real documents do not approach, and an edit could be refused for a document its writer has never seen
 - Expansion in each tool. It keeps `docstore` smaller, at the cost of a parser in each tool and results that differ
 - Expansion at checkin, with the text saved in each document. Reads stay simple, but the copies drift, which is the problem to solve
 - `kb get` printing source, with a flag to expand. It keeps the promise of exact bytes, but the reader who most needs expansion does not know to ask
@@ -114,13 +120,13 @@ Approval must cover the expanded text. A hash of the script's own file does not 
 
 - A change to one document changes the text of every document that includes it, with no commit or modified date on those. That is the purpose, and the list of what includes a document lets a writer check first
 - `kb get` no longer promises the committed bytes for a document with includes. Saving its output as a document would write the expanded text. `--raw` keeps the promise
-- Headings are not shifted, so an included document under a deep heading can break the outline. It is left to the writer
+- Headings are included as written, so a title heading appears in the middle of the result, and one under a deep heading can break the outline. It is left to the writer
 - An attachment belongs to the included document, so a link to one may not work from the expanded text
 
 ## Cross-Cutting Concerns
 
 - Security: whoever can edit an included document changes what its readers are told to do. Includes stay in one store, so these are the same people who can edit the including document
-- Performance: a document with no include costs one check of its text. One with includes adds a read for each, and the index lets a hosted store fetch them together
+- Performance: a document with no include costs one check of its text. One with includes adds a read for each from the clone, which already holds them
 
 ## Risks and Mitigations
 
@@ -132,12 +138,12 @@ Approval must cover the expanded text. A hash of the script's own file does not 
 1. Token, expansion, and index in `x`, with the checks on checkin and delete, and doctor
 2. `kb get`, `--raw`, the notice, `kb meta get`, and kb's skill and README
 
-It does not wait for store kinds. The rule for a kind that is not markdown is added with them. oi takes it up in its own design.
+It follows store kinds, whose `kind.syntax` chooses between the markdown and plain rules, so both are built together. oi takes it up in its own design.
 
 ## References
 
 - `doc/docstore` and `doc/docindex` in `github.com/p3bot/x` at v0.18.0
-- `kb get zxtra4bx2c` (store-kinds): what a kind is
+- `kb get zxtra4bx2c` (store-kinds): what a kind is, and `kind.syntax`
 - `oi-ydtv`, Script Runner and Agent Approval: approval by the hash of a script's file. It is out of date and must take in the oi section above
 
 ## Follow-up

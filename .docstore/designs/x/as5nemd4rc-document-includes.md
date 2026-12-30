@@ -22,7 +22,8 @@ Goals:
 
 Non-Goals:
 
-- Includes between stores. Text of one store would then depend on another being registered and readable. A document or script reaches another store with a reference by id, such as `kb get <id>`
+- Includes between stores, even two in one repository. Text of one store would then depend on another being registered and readable. A document or script reaches another store with a reference by id, run with the tool for that store's kind, such as `kb get <id>`
+- Compatibility with binaries from before this change. One machine uses kb
 - Variables, conditions, and any other template logic. What a document says must not depend on who reads it
 - Tracking `kb get <id>` lines in document text as links
 
@@ -69,7 +70,7 @@ The line is replaced by the text of the included document, ending in one newline
 
 The caller must say which of the first two it wants.
 
-A failed expansion names the document that holds the token, the id that failed, and why. Its fix names the source read, which always works.
+A failed expansion is an error, and never text with a notice beside it. A tool such as start passes the text straight to an agent, where nobody would see the notice. The error names the document that holds the token, the id that failed, and why. Its fix names the source read, which always works.
 
 ### Index
 
@@ -97,7 +98,7 @@ Expansion is the default because an agent cannot know to ask for it, and may pas
 
 oi runs only expanded text, and runs nothing when expansion fails. A shell given the source would report an unknown command and could carry on.
 
-Approval must cover the expanded text. A hash of the script's own file does not change when an included script does, so a script could change after its review and still count as approved. The runnable copy therefore holds the expanded text, and that is what is approved. A change to a script rebuilds every script that includes it and ends their approval. Review and linters work on expanded text too.
+Approval must cover the expanded text. A hash of the script's own file does not change when an included script does, so a script could change after its review and still count as approved. The runnable copy therefore holds the expanded text, and that is what is approved. A change to a script rebuilds every script that includes it and ends their approval. Review and linters work on expanded text too. An editing copy holds source text, so one with includes cannot be tested by running it, and oi must offer a preview of the expanded script.
 
 ## Alternatives Considered
 

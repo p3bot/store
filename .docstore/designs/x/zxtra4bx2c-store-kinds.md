@@ -1,0 +1,144 @@
+# Store Kinds
+
+## Summary
+
+`docstore` manages stores of any kind of text document, not only markdown. Each store declares its kind in its `config.cue`: a name, a file extension, and how titles are read. A store is a directory in a repository, so one repository can hold documents, tickets, and scripts as separate stores. Every tool built on `docstore` shares one list of stores on a machine, with one clone and one index. Each tool lists, searches, and writes only its own kind, and can look up a document of any kind by its id or address.
+
+## Problem
+
+kb is the only tool on `docstore`. tk, oi, and start are to follow, and tickets, scripts, and documents must refer to each other: a ticket names the design it came from, a design names the tickets it produced, a script reads prose. Two things in `docstore` prevent that:
+
+- It assumes one directory, `.docstore/`, one extension, `.md`, and one store in each repository
+- It gives each tool its own list of stores, so tk could not see that a design exists
+
+Settling this while kb is the only consumer, on one machine, costs least.
+
+## Goals and Non-Goals
+
+Goals:
+
+- A tool defines its kind, and `docstore` holds no rule that is only true of markdown documents
+- One repository can hold several stores
+- A store registered once is known to every tool
+- Any tool can resolve any registered document by id, and see what links to it
+- A listing or search in one tool never shows another tool's kind, and oi never runs a document that is not a script
+
+Non-Goals:
+
+- Compatibility with stores, state, or binaries from before this change. One machine uses kb
+- Several extensions in one store
+- Binary documents. A binary file is an attachment
+- Moving tk, oi, or start onto `docstore`. Each needs its own design
+- History and restore of documents
+
+## Current State
+
+- `docformat.StoreDir` is the constant `.docstore`, and `documentExt` is the constant `.md`. `docstore` also tests for `.md` in several places
+- `docindex` takes a title from the first level-one markdown heading, with one function called in one place
+- A registry entry has a key, a name, an optional alias, a backend, and a repository. `Register` treats a repository that is already registered as the same store, so a repository holds one store
+- Each store has its own bare repository, a blobless clone for a hosted one, at a path made from its key
+- `DefaultLayout(env, name)` gives a tool its own config, data, and state directories, and an agent root of `~/.agents/p3bot/<name>`. kb passes `kb`. Tools that pass one name share stores, and tools that do not are to each other as separate machines
+- The state has one format version for each Layout. An older binary refuses a newer one with `UPGRADE_REQUIRED`
+- `DecodeConfig` is closed: an unknown key makes a config invalid. `CheckoutConfig` still opens an invalid config for editing
+- Ids are unique across stores, relations hold ids, and back-links are already read from every registered store
+- The `p3bot` installer keeps its own `config.cue` in `~/.config/p3bot`
+
+## Proposed Design
+
+### Kind
+
+A store's `config.cue` declares its kind, which is required:
+
+```cue
+name: "p3scr"
+kind: {
+	name:      "script"
+	extension: ""
+	title:     "none"
+}
+```
+
+- `name` is what the tools match on: `document`, `ticket`, `script`
+- `extension` is that of every document in the store, with its dot, or empty for none
+- `title` is `markdown`, the first level-one heading, or `none`
+
+The kind is data in the store, not only an argument from the tool, because any tool may be the one that indexes a store. kb must be able to index a ticket store exactly as tk would.
+
+A tool passes `docstore` the definition of its own kind: the values above, which init writes to a new store, the directory it creates the store in, the content of a new document's file, and whether editing copies are executable. The last two matter only to the tool that owns the kind, so they are not saved.
+
+There are no defaults. A tool that leaves out the name or the directory is refused, as is a config with no kind.
+
+### Store and repository
+
+A store is a repository and a directory at its root. The usual directories are `.docstore/`, `.tickets/`, and `.scripts/`. Each has its own `config.cue`, metadata fields, and lock policy.
+
+- A registry entry records the directory. Stores in one repository share one clone
+- Registering a repository registers every store in it, whichever tool does it. A store is a directory at the root whose name starts with a dot and which holds a `config.cue` that declares a kind
+- Init in a repository that already holds a store of another directory adds a directory to it
+- Store names are unique on a machine. A second store of the same name needs an alias, as now
+- Whatever is kept for a store and names only its repository today, such as sync state and the check on a changed lock driver, covers the stores that share the clone
+
+### One list of stores
+
+Every tool uses one Layout, named `docstore`. It is not named `p3bot`, because the installer owns that directory. Each tool keeps its own settings in its own config directory.
+
+A shared Layout gives one registry, one index, and one set of checkouts, so a document has at most one live checkout on a machine whichever tool made it.
+
+### What each tool sees
+
+| Operation | Stores covered |
+| --- | --- |
+| List and search | The tool's own kind |
+| Resolve a path fragment | The tool's own kind |
+| Read by full id or exact address | Every kind |
+| Relations and back-links | Every kind |
+| Create, checkout, and every other write | The tool's own kind |
+| Run, in oi | The tool's own kind |
+| Register, forget, sync, doctor | Every kind |
+
+A write to another kind is refused, and the error names the kind. Checkin and discard follow the same rule, since the copy was made by the tool that owns the kind.
+
+## Alternatives Considered
+
+- A list of stores for each tool. Each could be upgraded alone, and scripts would stay out of `kb search` with no filter. It lost because a tool could not check a relation into another tool's store or tell whether that store is registered, every store would be registered and cloned once for each tool, and two tools could check out one document
+- One store for everything, with documents, tickets, and scripts as top-level directories. It needs the least code. It lost because a store has one set of metadata fields, and the `status` of a ticket and of a design take different values
+- The kind known only to the tool that passes it, with a title function. It lost because a shared index is built by whichever tool reads first, which could not title another tool's documents
+- A fixed table of kinds in `x`. A new kind would need a release of `x` before any tool could use it
+- One repository for each kind, with no directory setting. It would keep a store equal to a repository, but forces three repositories on every project that wants all three
+
+## Tradeoffs
+
+- Tools are upgraded together. A state format change made by one tool stops an older build of another with `UPGRADE_REQUIRED`. This is a continuing cost, accepted because the `p3bot` installer can update all of them
+- Every tool indexes every kind, so a first read after a sync can do work for stores the tool does not list
+- Stores in one repository share its access rules, history, and branch. Scripts that agents run are safer in a repository of their own, since anyone who can push a document could otherwise change them
+- Stores in one repository contend for one branch, so a write in one can make a write in another try again
+
+## Cross-Cutting Concerns
+
+- Security: a document of one kind is never treated as another. oi must refuse to run anything whose store does not declare the script kind
+- Reliability: a damaged registry or index now stops every tool, not one. The index is still rebuilt from the clones
+
+## Risks and Mitigations
+
+- A place that assumes one store for each repository is missed, and two stores share state they should not. Tests hold two stores of different kinds in one repository for every operation
+- Code outside `docformat` still tests for `.md`. The extension is removed as a constant, so what depends on it does not compile
+
+## Rollout
+
+1. Kinds and the directory setting in `x`
+2. Several stores in one repository, and registration of all of them
+3. The shared Layout, with kb moved to it
+
+The existing store gains its `kind` through a config checkout, which opens a config that is not valid. kb's old state is not migrated: end every live checkout, then register the store again.
+
+## References
+
+- `doc/docstore`, `doc/docformat`, and `doc/docindex` in `github.com/p3bot/x` at v0.18.0
+- `oi-ydtv`, Script Runner and Agent Approval: the origin of `Kind` and of a store as a repository and a directory. It is out of date, and this design replaces what it says about `docstore`, its separate Layout included
+
+## Follow-up
+
+- x: the kind in `config.cue`, and removal of the fixed directory and extension
+- x: a store as a repository and a directory, with a shared clone and registration of every store in a repository
+- x: kinds in list, search, resolution, and writes
+- kb: pass its kind, use the shared Layout, and correct the paths in its README, `AGENTS.md`, help, and skill

@@ -79,7 +79,7 @@ The index records which documents each document includes. This finds what must b
 ### Writes
 
 - Checkin refuses an include that the edit adds when its target is not in the store, when it makes a cycle, or when the expanded text is too large. A broken include that was there before does not block the edit
-- Delete refuses a document that another one includes, and names those that do
+- Delete refuses a document that another one includes, and names those that do. The `--force` that `kb delete` always needs does not override this: the includes are removed first
 - Both checks are made against the commit being written on, so another writer cannot slip a change between the check and the write
 
 A push made with git directly can still break an include. Reads then fail, and doctor reports it as an error.

@@ -18,7 +18,8 @@ Goals:
 Non-Goals:
 
 - Registering a store automatically. The user may lack access to it, and registering one means trusting its content
-- Listing every store that is mentioned. A reference to a store that is useful and not needed works without an entry
+- Listing every store that is mentioned. A reference may go from any store to any other, between public and private ones too, and works without an entry for whoever has both
+- Compatibility with binaries from before this change. One machine uses kb
 - Declaring tools. Whether tk, oi, or start is installed belongs to the `p3bot` installer
 - Includes, which never leave their own store
 
@@ -69,7 +70,7 @@ The error names every missing store, and its fix registers them.
 
 When the entry's repository is registered and holds no store of that name, the entry is wrong, by a mistake or because the store was renamed since. Registering again would change nothing, so the error is a different one: it lists the stores the repository does hold, and its fix is to correct the entry.
 
-A read by id looks in every store. It fails only when the store that holds the document lacks a dependency, so one incomplete store does not stop reads from the others. A listing or search that covers several stores fails when one of them is incomplete, as it already does for one that cannot be read, rather than leave results out. Naming the other stores narrows it.
+A read by id looks in every store. It fails only when the store that holds the document lacks a dependency, so one incomplete store does not stop reads from the others. A listing or search that covers several stores fails when one of them is incomplete, as it already does for one that cannot be read, rather than leave results out. Naming the other stores narrows it. A tool lists and searches only its own kind, so an incomplete ticket store does not stop a search in kb.
 
 ## Alternatives Considered
 
@@ -90,7 +91,7 @@ A read by id looks in every store. It fails only when the store that holds the d
 
 ## Cross-Cutting Concerns
 
-- Privacy: an entry shows the name and repository of a store to everyone who can read the config
+- Privacy: an entry shows the name and repository of a store to everyone who can read the config. The label beside a reference shows an address in the same way. Either one in a public store reveals that a private store exists
 
 ## Risks and Mitigations
 
@@ -113,4 +114,5 @@ After the shared list of stores in `store-kinds`. Without it, kb cannot tell whe
 ## Follow-up
 
 - x: the key in `config.cue`, the check on each operation, and doctor
+- x: the check of new entries at a config checkin, and the error for an entry that names no store of its repository
 - kb: the notice when an incomplete store is registered

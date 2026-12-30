@@ -47,9 +47,10 @@ Non-Goals:
 
 ### Kind
 
-A store's `config.cue` declares its kind, which is required:
+A store's `config.cue` declares that it is a store, and its kind. Both are required:
 
 ```cue
+format: "docstore"
 name: "p3scr"
 kind: {
 	name:      "script"
@@ -58,15 +59,16 @@ kind: {
 }
 ```
 
-- `name` is what the tools match on: `document`, `ticket`, `script`
-- `extension` is that of every document in the store, with its dot, or empty for none
-- `title` is `markdown`, the first level-one heading, or `none`
+- `format` always has this value. It is how a store is told from another program's `config.cue`
+- `kind.name` is what the tools match on: `document`, `ticket`, `script`
+- `kind.extension` is that of every document in the store, with its dot, or empty for none
+- `kind.title` is `markdown`, the first level-one heading, or `none`
 
 The kind is data in the store, not only an argument from the tool, because any tool may be the one that indexes a store. kb must be able to index a ticket store exactly as tk would.
 
-A tool passes `docstore` the definition of its own kind: the values above, which init writes to a new store, the directory it creates the store in, the content of a new document's file, and whether editing copies are executable. The last two matter only to the tool that owns the kind, so they are not saved.
+A tool passes `docstore` the definition of its own kind: the values above, which are written to a new store, the content of a new document's file, and whether editing copies are executable. The last two matter only to the tool that owns the kind, so they are not saved.
 
-There are no defaults. A tool that leaves out the name or the directory is refused, as is a config with no kind.
+There are no defaults. A tool that leaves out the name is refused, as is a config with no kind.
 
 Once a store has a kind, a config checkin that changes any part of it is refused, since a new extension would leave every document in the store unrecognised. Adding the kind to a config that has none is allowed.
 
@@ -74,11 +76,15 @@ A store is always read by the kind in its own config. A tool is refused a store 
 
 ### Store and repository
 
-A store is a repository and a directory at its root. The usual directories are `.docstore/`, `.tickets/`, and `.scripts/`. Each has its own `config.cue`, metadata fields, and lock policy.
+A store is a repository and a directory at its root. Whoever creates the store chooses the directory, such as `.docstore`, `docs`, or `.tickets`, and must name it: there is no default, and the name says nothing about the kind. Each store has its own `config.cue`, metadata fields, and lock policy.
 
 - A registry entry records the directory. Stores in one repository share one clone
-- Registering a repository registers every store in it, whichever tool does it. A store is a directory at the root whose name starts with a dot and which holds a `config.cue` that declares a kind
-- Init in a repository that already holds a store of another directory adds a directory to it
+- Registering a repository registers every store in it, whichever tool does it. One command then works from any tool, also as the fix for a missing store
+- Stores are found by content, since a directory can have any name. A store is a directory at the root of the repository that holds a `config.cue` with `format: "docstore"`. Deeper directories are not searched, so a store kept as an example or a test fixture is not taken for one
+- A `config.cue` that has the `format` value and is otherwise invalid is reported as a broken store. One without the value is not a store, and is passed over
+- Registering a repository again adds the stores that are new in it, and corrects the directory of one that was moved, which its name identifies. The others are left as they are
+- A sync that finds a store that is not registered says so, and never registers it
+- Creating a store in a repository that already holds others adds a directory to it. A directory that already exists is refused
 - Store names are unique on a machine. A second store of the same name needs an alias, as now
 - Whatever is kept for a store and names only its repository today, such as sync state and the check on a changed lock driver, covers the stores that share the clone
 
@@ -109,6 +115,8 @@ A write to another kind is refused, and the error names the kind. Checkin and di
 - The shared Layout under the installer's name, `p3bot`, or in a directory below it. All of p3bot would be in one place, but two programs would own one directory, and clearing the installer's files could delete the only copy of a local store
 - The kind known only to the tool that passes it, with a title function. It lost because a shared index is built by whichever tool reads first, which could not title another tool's documents
 - A fixed table of kinds in `x`. A new kind would need a release of `x` before any tool could use it
+- A fixed directory for each kind, or one that the tool sets. Stores could be found by name alone. It lost because the user should decide how their repository is laid out, and one kind could then have only one store in a repository
+- Registering only the running tool's kind, or asking for a store's name when there are several. Neither adds a store that was not asked for. The first registers one repository once for each tool, and leaves kb unable to fix a missing ticket store. The second adds a step to every registration
 - One repository for each kind, with no directory setting. It would keep a store equal to a repository, but forces three repositories on every project that wants all three
 
 ## Tradeoffs
@@ -132,10 +140,10 @@ A write to another kind is refused, and the error names the kind. Checkin and di
 ## Rollout
 
 1. Kinds and the directory setting in `x`
-2. Several stores in one repository, and registration of all of them
+2. Several stores in one repository, and finding and registering all of them
 3. The shared Layout, with kb moved to it
 
-The existing store gains its `kind` through a config checkout, which opens a config that is not valid. kb's old state is not migrated: end every live checkout, then register the store again.
+The existing store gains its `format` and `kind` through a config checkout, which opens a config that is not valid. kb's old state is not migrated: end every live checkout, then register the store again.
 
 ## References
 
@@ -145,6 +153,7 @@ The existing store gains its `kind` through a config checkout, which opens a con
 ## Follow-up
 
 - x: the kind in `config.cue`, and removal of the fixed directory and extension
-- x: a store as a repository and a directory, with a shared clone and registration of every store in a repository
+- x: a store as a repository and a chosen directory, with a shared clone, and finding and registering every store in a repository
 - x: kinds in list, search, resolution, and writes
+- kb: require a directory when a store is created
 - kb: pass its kind, use the shared Layout, and correct the paths in its README, `AGENTS.md`, help, and skill

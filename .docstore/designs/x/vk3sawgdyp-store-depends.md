@@ -8,6 +8,8 @@ A store can declare the other stores it needs, by name and repository, in its `c
 
 Documents, tickets, and scripts are kept in separate stores and refer to each other by id. An id does not say which store holds it. On a machine without that store, a reference fails as not found, with nothing to show which store is missing or where to get it. A script that calls into another store can fail halfway.
 
+Stores also differ in who can open them. The owner plans a private store of his own beside the shared p3bot ones, with references between them, so a machine can rightly lack a store that another one mentions. Only the store itself can say which of those it needs.
+
 ## Goals and Non-Goals
 
 Goals:

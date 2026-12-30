@@ -1,4 +1,4 @@
-name: "p3bot"
+name: "p3doc"
 fields: {
 	status: {
 		type: "enum"

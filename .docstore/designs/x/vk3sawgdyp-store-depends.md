@@ -54,12 +54,15 @@ Each entry is a store's own name and its repository. The name says which store, 
 | Reading, listing, or searching the store | Error |
 | Starting an edit, and any other change to its documents | Error |
 | Running a script from it | Error, before the script starts |
+| Showing its links to and from documents of other stores | Works |
 | Finishing a live checkout: diff, attach, checkin, discard | Works |
 | Register, forget, sync, and showing stores | Works |
 | Reading and editing the store's config | Works |
 | Doctor | Reports an error for each one missing |
 
 Registering must work because two stores can depend on each other, and one has to be first. It says that the store is not complete and names what is missing. Finishing a checkout must work so that an entry added by another writer cannot strand an edit.
+
+Links must work because a command on one store looks for links in every store, so an incomplete one would otherwise stop commands on documents that have nothing to do with it. A link shows only an address, a title, and a kind. The store is on the machine, so its links are known, and leaving them out would suggest that nothing links to a document.
 
 The error names every missing store, and its fix registers them.
 

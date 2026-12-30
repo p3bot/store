@@ -35,16 +35,16 @@ The user does this by hand. No ticket covers it. Do it once the store kinds tick
 
 From step 2 until step 4 is done, no document in p3doc can be changed. Do the steps in one go.
 
-## Points for review to settle
+## For the update of the oi design
 
-- The current oi design runs a script without opening its store. Store depends needs a missing dependency to stop a script before it starts. The update of the oi design must settle how
+- The current oi design runs a script without opening its store. oi must call the check of one store that store depends adds to `docstore`, before every run
 
 ## Progress
 
 - Store kinds: draft, reviewed and sound, not accepted
 - Document includes: draft, reviewed and sound, not accepted. Its review replaced `kind.title` with `kind.syntax` in store kinds
-- Store depends: draft, not reviewed
+- Store depends: draft, reviewed and sound, not accepted
 
-Next action: review store depends in a fresh session.
+Next action: the user accepts store kinds, then decompose it.
 
 Update this section when a step is done. Delete this plan when all three designs are built and p3doc is switched.

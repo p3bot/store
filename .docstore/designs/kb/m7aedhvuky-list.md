@@ -6,7 +6,7 @@
 
 ## Problem
 
-`kb list` accepts only the complete path of a directory. An agent that knows part of a name must list one level after another, or use `kb search`, which ranks documents by their text and never returns a directory.
+`kb list` accepts only the complete path of a directory. An agent that knows part of a name must list one level after another, read a whole store with `--recursive`, or use `kb search`, which ranks documents by their text and never returns a directory.
 
 - `kb list p3doc:des` fails as `NOT_FOUND`, though `p3doc:designs/` exists
 - `kb list plan` fails as `INVALID_ARGUMENT`, since the text has no colon
@@ -76,7 +76,7 @@ The text is looked for anywhere in the names of stores and in the paths of direc
 
 ### Tree
 
-`--tree` follows each directory or store row of the normal listing with everything below it, directories and documents, at every depth. An entry that is below another match is printed once.
+`--tree` follows each directory or store row of the normal listing with everything below it, directories and documents, at every depth. An entry that is below another match is printed once. A directory or store listed for its contents still has no row of its own, so `acme:designs/` with `--tree` starts at `acme:designs/api/`.
 
 Rows stay full addresses, so `--fields` and paging work as they do without it, and directory rows count towards `--limit`. The help says what it prints:
 
@@ -161,6 +161,10 @@ The skill, help, README, and every fix use the form with a `/` to list a directo
 2. kb: the new `x` version, with the command, help, skill, README, `AGENTS.md`, and tests in one change
 
 `store-kinds` limits a listing to stores of the tool's own kind. The same limit then applies to the stores a filter covers, their names included. Neither design waits for the other.
+
+## Open Questions
+
+- Does `kb list` go on refusing a filter that looks like a path on this machine, such as `/plan`, `./plan`, or `~`? The rule that every character is literal would accept it. Recommended: keep the refusal, since it catches a file path given by mistake
 
 ## References
 

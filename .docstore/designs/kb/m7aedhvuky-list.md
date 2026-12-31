@@ -61,13 +61,15 @@ With no filter, `kb list` prints the top of every store, as now.
 The text is looked for anywhere in the names of stores and in the paths of directories and documents, at any depth, in every store.
 
 - A directory's path ends in `/` for matching, so a filter that ends in `/` matches only directories. It never matches a store, whose name is followed by a colon: `acme/` does not find the store `acme`
+- A path also starts with `/` for matching, at the top of a store too, so a filter that starts with `/` matches the start of a name at any depth. `/plan` matches `plans/` but not `old-plan`, and `/plan/` matches only directories named `plan`. Neither matches a store
+- Other text that looks like a path on this machine, such as `./plan` or `~`, is refused as now
 - The match must reach the last segment of the entry. `plan` matches `plans/` and `plans/old-plan`, but not `plans/rollout`, which is there only because of its directory. Without this rule one matching directory would bring in everything below it
 - A store is an entry like a top-level directory, printed with its colon. A match on its name does not bring in its contents
 - A store with an alias matches on the alias or the real name. The row prints the alias, and the `aliased:` notice gives the real name, which explains a match on it
 
 ### Rules for both
 
-- Matching ignores case, and every character is literal
+- Matching ignores case. There are no pattern characters
 - When the only match is a store or a directory, its contents are listed instead, one level. This happens once: contents that are a single directory are printed as that directory. `<store>:` and `<store>:<dir>/` already name what to list, so nothing below them is opened either
 - When the only match is a document, its row is printed
 - No match is `NOT_FOUND`, never an empty success. Its fix still says when each hosted store it covered last synced, so that a name missing from an old clone is not taken for one that does not exist. Only a listing of empty stores succeeds with no rows
@@ -106,6 +108,7 @@ beta-docs:notes/acme-login
 | `acme:designs/o` | `acme:designs/old-plan` |
 | `acme:p` | The contents of `acme:plans/`, its only match: `acme:plans/build-order`, `acme:plans/rollout` |
 | `plan` | `acme:designs/old-plan`, `acme:plans/` |
+| `/login` | `acme:designs-old/login` |
 | `acme` | `acme:`, `beta-docs:notes/acme-login` |
 | `beta` | The top of `beta-docs:`, its only match: `beta-docs:notes/` |
 | `acme:x` | `NOT_FOUND` |
@@ -139,6 +142,7 @@ The skill, help, README, and every fix use the form with a `/` to list a directo
 - Regular expressions. Names are lowercase words and hyphens, so plain text is enough. Patterns add shell quoting and a new way to fail. A flag could add them later without changing what a filter means
 - Store names left out of matching, with a hint when the filter is exactly the name of a store. It needs a special case in the output and in `NOT_FOUND`, and still does not find `fooacmedocs` from `acme`. A store as an ordinary row needs neither
 - A filter that is a store's name lists that store alone. A store named `design` would then hide every path that contains `design`
+- Refusing a filter that starts with `/`, as an address is refused now. It would catch a file path given by mistake, but someone who knows a directory's name would have no way to ask for names that start with it
 - A `resolved:` notice when a single match is opened. The addresses already show it, and `ls` gives none
 - Keeping `--recursive`, which prints documents only. `--tree` is shorter to type and shows the directories too. Keeping both, or one as an alias of the other, would give two ways to do one thing
 - A drawn tree. Its rows could not be passed to another command, and it does not fit TSV or `--fields`
@@ -147,6 +151,7 @@ The skill, help, README, and every fix use the form with a `/` to list a directo
 
 - `acme:designs` lists contents while it has one match, and two rows once `designs-old/` exists. The form with a `/` is the stable one, and agents are taught it
 - `--tree` may lead someone to expect a drawn tree. The rows still show the hierarchy, `git ls-tree` prints flat paths too, and the help says so
+- A file path that starts with `/`, given by mistake, is `NOT_FOUND` and no longer refused as a path on this machine. A listing changes nothing, so the cost is a less exact error
 - Directory rows use up part of `--limit` under `--tree`
 - A filter without a colon covers every store, so with `--refresh` one unreachable store fails it, as it already does `kb list` with no argument
 
@@ -161,10 +166,6 @@ The skill, help, README, and every fix use the form with a `/` to list a directo
 2. kb: the new `x` version, with the command, help, skill, README, `AGENTS.md`, and tests in one change
 
 `store-kinds` limits a listing to stores of the tool's own kind. The same limit then applies to the stores a filter covers, their names included. Neither design waits for the other.
-
-## Open Questions
-
-- Does `kb list` go on refusing a filter that looks like a path on this machine, such as `/plan`, `./plan`, or `~`? The rule that every character is literal would accept it. Recommended: keep the refusal, since it catches a file path given by mistake
 
 ## References
 

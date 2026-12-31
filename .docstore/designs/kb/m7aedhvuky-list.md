@@ -60,17 +60,17 @@ With no filter, `kb list` prints the top of every store, as now.
 
 The text is looked for anywhere in the names of stores and in the paths of directories and documents, at any depth, in every store.
 
-- A directory's path ends in `/` for matching, so a filter that ends in `/` matches only directories
+- A directory's path ends in `/` for matching, so a filter that ends in `/` matches only directories. It never matches a store, whose name is followed by a colon: `acme/` does not find the store `acme`
 - The match must reach the last segment of the entry. `plan` matches `plans/` and `plans/old-plan`, but not `plans/rollout`, which is there only because of its directory. Without this rule one matching directory would bring in everything below it
 - A store is an entry like a top-level directory, printed with its colon. A match on its name does not bring in its contents
-- A store with an alias matches on the alias or the real name. The row prints the alias
+- A store with an alias matches on the alias or the real name. The row prints the alias, and the `aliased:` notice gives the real name, which explains a match on it
 
 ### Rules for both
 
 - Matching ignores case, and every character is literal
 - When the only match is a store or a directory, its contents are listed instead, one level. This happens once: contents that are a single directory are printed as that directory. `<store>:` and `<store>:<dir>/` already name what to list, so nothing below them is opened either
 - When the only match is a document, its row is printed
-- No match is `NOT_FOUND`, never an empty success. Only a listing of empty stores succeeds with no rows
+- No match is `NOT_FOUND`, never an empty success. Its fix still says when each hosted store it covered last synced, so that a name missing from an old clone is not taken for one that does not exist. Only a listing of empty stores succeeds with no rows
 - No notice says whether the rows are matches or contents. Each row is a full address: a `/` at its end marks a directory, a `:` a store, and the address shows where a document is
 - Rows are ordered by store, then as the tree of the store is: a directory before what is in it, and in each directory the subdirectories by name, then the documents by order key
 
@@ -136,10 +136,11 @@ The skill, help, README, and every fix use the form with a `/` to list a directo
 ## Alternatives Considered
 
 - An exact directory name wins over longer names, so `acme:designs` always lists `designs/`. Existing commands would keep their meaning, but `designs-old/` would be hidden from a prefix that matches it. The trailing `/` already asks for the one directory
-- Regular expressions. Names are lowercase words and hyphens, so plain text is enough. Patterns add shell quoting and a new way to fail
+- Regular expressions. Names are lowercase words and hyphens, so plain text is enough. Patterns add shell quoting and a new way to fail. A flag could add them later without changing what a filter means
 - Store names left out of matching, with a hint when the filter is exactly the name of a store. It needs a special case in the output and in `NOT_FOUND`, and still does not find `fooacmedocs` from `acme`. A store as an ordinary row needs neither
+- A filter that is a store's name lists that store alone. A store named `design` would then hide every path that contains `design`
 - A `resolved:` notice when a single match is opened. The addresses already show it, and `ls` gives none
-- Keeping `--recursive`, which prints documents only. `--tree` is shorter to type and shows the directories too. Keeping both would give two ways to do one thing
+- Keeping `--recursive`, which prints documents only. `--tree` is shorter to type and shows the directories too. Keeping both, or one as an alias of the other, would give two ways to do one thing
 - A drawn tree. Its rows could not be passed to another command, and it does not fit TSV or `--fields`
 
 ## Tradeoffs

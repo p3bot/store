@@ -28,11 +28,13 @@ Once tickets exist, tk holds the order between them.
 
 ## Switch p3doc to the new format
 
+Steps 1 to 3 were done on 2027-01-01, in one commit that also renamed the store's directory from `.docstore` to `documents`. The machine gdc is switched. Any other machine that has p3doc still needs steps 4 to 7.
+
 The user does this by hand. No ticket covers it. Do it once the store kinds tickets are built, right before the new kb is installed. The Rollout of store kinds gives the reason.
 
 1. End every live checkout, on every machine that has p3doc. Bare `kb checkout` lists those of one machine. `kb lock list p3doc` lists the locks of all of them, and must then print none
 2. Stop every agent session that uses the old kb
-3. Add the fields below to `.docstore/config.cue` in `github.com/p3bot/store` with git, and push. The old kb refuses a config that has them
+3. Add the fields below to the store's `config.cue`, which was then in `.docstore`, in `github.com/p3bot/store` with git, and push. The old kb refuses a config that has them
 4. On each machine, note the alias of p3doc and any settings of it that `stores` in `~/.config/kb/config.cue` holds, and remove that `stores` field. The new kb refuses every command that reads the file while the field is there
 5. Install the new kb on each machine
 6. Register the store again on each machine: `kb store register github.com/p3bot/store`, with `--alias p3doc=<alias>` when it had one
@@ -59,11 +61,11 @@ The new kb does not read the old state, and nothing removes it. A local store ca
 
 ## Progress
 
-- Store kinds: decomposed on 2026-12-31 into x-hjzg, x-ptyx, x-qbjy, and kb-r36b, and traced into them. x-hjzg and its follow-up x-h739 are done, and their changes in `x` are not committed. The other three are not started
+- Store kinds: built and p3doc switched on 2027-01-01. x-hjzg, x-h739, x-ptyx, x-qbjy, and kb-r36b are done, in `x` v0.21.1 and kb commit e46eaee, which has no release tag
 - List: draft, reviewed and sound, not accepted
 - Document includes: draft, reviewed and sound, not accepted. Its review replaced `kind.title` with `kind.syntax` in store kinds
 - Store depends: draft, reviewed and sound, not accepted
 
-Next action: commit x-hjzg and x-h739 in `x`, then build x-ptyx and x-qbjy, in that order.
+Next action: the user accepts the list design, then decompose it: `kb get p3doc:tasks/design/decompose`
 
 Update this section when a step is done. Delete this plan when all four designs are built and p3doc is switched.

@@ -64,7 +64,8 @@ A filter with the shape of an id is looked up as one first:
 
 - When a document has the id, its row is printed and names are not searched
 - When a document of another kind has it, the filter is refused as `WRONG_KIND`, as `kb get` refuses it
-- When no document has it, the filter is text like any other, since a word can have the shape of an id
+- When a checkout on this machine is creating a document under it, the filter is refused as `NOT_FOUND`, and names are not searched. The error says that the document was never checked in and gives the path of the checkout. It is the error that `kb get` gives, and its fix has only the session that holds the checkout check it in or discard it, and any other report it to the user
+- When nothing has it, the filter is text like any other, since a word can have the shape of an id
 
 Any other filter is text. It is looked for anywhere in the names of stores and in the paths of directories and documents, at any depth, in every store.
 
@@ -81,6 +82,7 @@ Any other filter is text. It is looked for anywhere in the names of stores and i
 - When the only match is a store or a directory, its contents are listed instead, one level. This happens once: contents that are a single directory are printed as that directory. `<store>:` and `<store>:<dir>/` already name what to list, so nothing below them is opened either
 - When the only match is a document, its row is printed
 - No match is `NOT_FOUND`, never an empty success. Its fix still says when each hosted store it covered last synced, so that a name missing from an old clone is not taken for one that does not exist. Only a listing of empty stores succeeds with no rows
+- When nothing matches and a store that the filter covers was left out because it cannot be read, the error is that of the store, never `NOT_FOUND`, since the name may be in it. Every other lookup in `docstore` does the same. A match in another store is printed, with the notice of the store left out
 - The `NOT_FOUND` of a prefix says which one level was checked, and its fix also gives the filter that looks at any depth. With only `acme:designs-old/login`, `kb list acme:login` says that no name at the top of `acme` starts with `login`, and names `kb list login`. Without this, an agent that has seen `kb get acme:login` open that document could conclude that it does not exist
 - The `NOT_FOUND` of a filter with the shape of an id says that no document has that id and that no name contains the text, so that an agent knows both were checked
 - No notice says whether the rows are matches or contents. Each row is a full address: a `/` at its end marks a directory, a `:` a store, and the address shows where a document is
@@ -155,6 +157,9 @@ The skill, help, README, and every fix use the form with a `/` to list a directo
 - Ids left out of `kb list`, with the filter only ever text. An agent that holds a saved id would be told `NOT_FOUND` for a document that exists, and could sync for nothing or write it again
 - A `NOT_FOUND` that names the document with the id. kb would look the document up only to refuse it, and the agent would need a second command
 - Refusing any filter with the shape of an id. It would also refuse words such as `benchmarks`
+- `NOT_FOUND` as for an unknown id when the document was created here and never checked in. Every other command that takes the id knows the document, and an agent told that no document has it could create it again
+- Searching names before giving the error of a document that was never checked in. A checkout here holds that exact id, so it is not a word, and a match by name would hide the answer
+- `NOT_FOUND` with a notice when a store was left out. An agent that acts on the error would take a name that could not be looked up for one that does not exist
 - Searching names as well when a document has the id. An id names one document, so there is nothing more to find, and `kb get` stops there too
 - Building this before `store-kinds`, on a branch of `x` from v0.20.0. It would come sooner, but `store-kinds` is already partly built in the same functions and would have to be merged with it
 - Store names left out of matching, with a hint when the filter is exactly the name of a store. It needs a special case in the output and in `NOT_FOUND`, and still does not find `fooacmedocs` from `acme`. A store as an ordinary row needs neither

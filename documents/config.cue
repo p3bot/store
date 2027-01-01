@@ -1,4 +1,10 @@
+format: "docstore"
 name: "p3doc"
+kind: {
+	name:      "document"
+	extension: ".md"
+	syntax:    "markdown"
+}
 fields: {
 	status: {
 		type: "enum"

@@ -37,10 +37,10 @@ The oi design, `oi-ydtv`, is out of date. Three designs say what its update must
 ## Progress
 
 - Store kinds: built and p3doc switched on 2027-01-01. x-hjzg, x-h739, x-ptyx, x-qbjy, and kb-r36b are done, in `x` v0.21.1 and kb commit e46eaee, which has no release tag
-- List: accepted 2027-01-01, not decomposed
+- List: decomposed 2027-01-01 into x-v8b9 and kb-v9mu, both in draft. Traced 2027-01-02 with no gaps
 - Document includes: draft, reviewed and sound, not accepted. Its review replaced `kind.title` with `kind.syntax` in store kinds
 - Store depends: draft, reviewed and sound, not accepted
 
-Next action: decompose the list design: `kb get p3doc:tasks/design/decompose`
+Next action: build x-v8b9 and release `x`, then build kb-v9mu on that release
 
 Update this section when a step is done. Delete this plan when all four designs are built.

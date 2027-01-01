@@ -30,12 +30,28 @@ Once tickets exist, tk holds the order between them.
 
 The user does this by hand. No ticket covers it. Do it once the store kinds tickets are built, right before the new kb is installed. The Rollout of store kinds gives the reason.
 
-1. End every live checkout. Bare `kb checkout` lists them
-2. Add `format` and `kind` to the `config.cue` of p3doc with git, and push
-3. Install the new kb
-4. Register the store again: `kb store register github.com/p3bot/store`
+1. End every live checkout, on every machine that has p3doc. Bare `kb checkout` lists those of one machine. `kb lock list p3doc` lists the locks of all of them, and must then print none
+2. Stop every agent session that uses the old kb
+3. Add the fields below to `.docstore/config.cue` in `github.com/p3bot/store` with git, and push. The old kb refuses a config that has them
+4. On each machine, note the alias of p3doc and any settings of it that `stores` in `~/.config/kb/config.cue` holds, and remove that `stores` field. The new kb refuses every command that reads the file while the field is there
+5. Install the new kb on each machine
+6. Register the store again on each machine: `kb store register github.com/p3bot/store`, with `--alias p3doc=<alias>` when it had one
+7. Save each setting noted again: `kb config set stores.p3doc.<setting> <value>`
 
-From step 2 until step 4 is done, no document in p3doc can be changed. Do the steps in one go.
+```cue
+format: "docstore"
+kind: {
+	name:      "document"
+	extension: ".md"
+	syntax:    "markdown"
+}
+```
+
+From step 3 until step 6 is done, no document in p3doc can be changed. Do the steps in one go.
+
+Do not follow the fix that the old kb prints after step 3. It says to check out the config and correct it, and the old kb accepts a config with the new fields removed, which undoes the switch. If that happened, do step 3 again.
+
+The new kb does not read the old state, and nothing removes it. A local store cannot be registered, so its documents stay in `~/.local/share/kb`. Copy out any that matter before deleting that directory. The rest of the old state is `~/.agents/p3bot/kb`, `~/.config/kb/registry.cue`, and all but `config.lock` in `~/.local/state/kb`.
 
 ## For the update of the oi design
 

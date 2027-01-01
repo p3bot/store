@@ -207,7 +207,7 @@ Doctor reports an old lock of any kind. The fix for one of another kind names th
 2. Several stores in one repository, and finding and registering all of them
 3. The shared Layout, with kb moved to it
 
-The owner adds `format` and `kind` to the one existing store, `p3doc`, by hand after the tickets are built. No ticket covers it. It belongs right before the switch to the new kb: today's kb refuses every write to a store with a key it does not know, and the new one cannot register a store without them. kb's old state is not migrated: end every live checkout first, and register the store again after, then set any settings of the store again. Ending the checkouts also removes every lock of the old form, which the new kb does not read.
+The owner adds `format` and `kind` to the one existing store, `p3doc`, by hand after the tickets are built. No ticket covers it. It belongs right before the switch to the new kb: today's kb refuses every write to a document of a store with a key it does not know, and the new one cannot register a store without them. Today's kb still accepts a config checkin that removes the keys, as the fix it prints suggests, so no session may use it once they are added. kb's old state is not migrated: end every live checkout on every machine first, and register the store again after, then set any alias and settings of the store again. A local store cannot be registered, so its documents stay in the old state. Ending the checkouts also removes their locks, which are of the old form that the new kb does not read.
 
 ## References
 

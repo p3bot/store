@@ -2,7 +2,7 @@
 
 ## Summary
 
-`kb list` takes one filter in place of a directory. A filter with a colon matches by prefix at one level of one store, as tab completion does. A filter without one finds text in the names of stores, directories, and documents at any depth, in every store. When the only match is a store or a directory, its contents are listed, as `ls` does for a directory it is given. `--tree` replaces `--recursive` and adds everything below each match. The output stays one full address per row.
+`kb list` takes one filter in place of a directory. A filter with a colon matches by prefix at one level of one store, as tab completion does. A filter without one finds text in the names of stores, directories, and documents at any depth, in every store. The full id of a document finds that document. When the only match is a store or a directory, its contents are listed, as `ls` does for a directory it is given. `--tree` replaces `--recursive` and adds everything below each match. The output stays one full address per row.
 
 ## Problem
 
@@ -17,13 +17,14 @@
 Goals:
 
 - Part of a name finds a store, a directory, or a document, with or without knowing its store
+- The id of a document finds it, as in the other commands that take a document
 - One form always means the contents of one directory, however the store grows
 - Every row can be used as it is in the next command
 
 Non-Goals:
 
 - Regular expressions and glob patterns
-- Matching titles, text, or metadata. `kb list` finds by address, and `kb search` by content
+- Matching titles, text, or metadata. `kb list` finds by address or full id, and `kb search` by content
 - A drawn or indented tree
 - A change to how `kb get` and `kb checkout` resolve a fragment of a path
 
@@ -35,6 +36,7 @@ Non-Goals:
 - `docstore.List` takes a directory address. `docindex` builds the whole listing, then cuts a page from it and binds the cursor to the directory and the state of each store
 - `docaddress.Parse` accepts a partial path but refuses a trailing `/`, which kb removes before it calls `docstore`
 - `docaddress.Classify` takes text such as `/plan`, `./plan`, or `~` for a path on this machine, and kb refuses it
+- `docaddress.IsID` tests text for the shape of an id, which some words have too, such as `benchmarks`. `kb get` looks for an exact id before part of a path, and refuses the id of a document of another kind as `WRONG_KIND`. `kb list` refuses an id as an address with no colon
 - A store can be named by its alias or its real name. Rows print the real name, which means the same store on every machine. They print the alias only when another registered store has the same name, and the `aliased:` notice then gives the real name
 - kb has no released version, so a flag can still be removed freely
 
@@ -58,7 +60,13 @@ With no filter, `kb list` prints the top of every store, as now.
 
 ### Filter without a colon
 
-The text is looked for anywhere in the names of stores and in the paths of directories and documents, at any depth, in every store.
+A filter with the shape of an id is looked up as one first:
+
+- When a document has the id, its row is printed and names are not searched
+- When a document of another kind has it, the filter is refused as `WRONG_KIND`, as `kb get` refuses it
+- When no document has it, the filter is text like any other, since a word can have the shape of an id
+
+Any other filter is text. It is looked for anywhere in the names of stores and in the paths of directories and documents, at any depth, in every store.
 
 - A directory's path ends in `/` for matching, so a filter that ends in `/` matches only directories. It never matches a store, whose name is followed by a colon: `acme/` does not find the store `acme`
 - A path also starts with `/` for matching, at the top of a store too, so a filter that starts with `/` matches the start of a name at any depth. `/plan` matches `plans/` but not `old-plan`, and `/plan/` matches only directories named `plan`. Neither matches a store
@@ -74,6 +82,7 @@ The text is looked for anywhere in the names of stores and in the paths of direc
 - When the only match is a document, its row is printed
 - No match is `NOT_FOUND`, never an empty success. Its fix still says when each hosted store it covered last synced, so that a name missing from an old clone is not taken for one that does not exist. Only a listing of empty stores succeeds with no rows
 - The `NOT_FOUND` of a prefix says which one level was checked, and its fix also gives the filter that looks at any depth. With only `acme:designs-old/login`, `kb list acme:login` says that no name at the top of `acme` starts with `login`, and names `kb list login`. Without this, an agent that has seen `kb get acme:login` open that document could conclude that it does not exist
+- The `NOT_FOUND` of a filter with the shape of an id says that no document has that id and that no name contains the text, so that an agent knows both were checked
 - No notice says whether the rows are matches or contents. Each row is a full address: a `/` at its end marks a directory, a `:` a store, and the address shows where a document is
 - Rows are ordered by store, then as the tree of the store is: a directory before what is in it, and in each directory the subdirectories by name, then the documents by order key
 
@@ -89,7 +98,7 @@ Rows stay full addresses, so `--fields` and paging work as they do without it, a
 
 ### Examples
 
-Two stores hold these documents:
+Two stores hold these documents, and the id of `acme:readme` is `k7m2x9qwtz`:
 
 ```text
 acme:designs/api/tokens
@@ -112,6 +121,7 @@ beta-docs:notes/acme-login
 | `/login` | `acme:designs-old/login` |
 | `acme` | `acme:`, `beta-docs:notes/acme-login` |
 | `beta` | The top of `beta-docs:`, its only match: `beta-docs:notes/` |
+| `k7m2x9qwtz` | `acme:readme` |
 | `acme:x` | `NOT_FOUND` |
 
 `kb list acme:designs --tree` prints:
@@ -129,19 +139,23 @@ acme:designs-old/login
 
 Matching belongs in `x`. Whether there is only one match, the total, and the cursor all depend on every result, and kb sees one page.
 
-- `docindex` matches, opens a single match, orders the rows, and binds the cursor to the filter and `--tree` in place of the directory and `--recursive`
+- `docindex` finds an id, matches text, opens a single match, orders the rows, and binds the cursor to the filter and `--tree` in place of the directory and `--recursive`
 - `docstore` reads the filter, chooses the stores it covers, supplies their aliases, and returns a store as a third sort of entry beside directory and document. It words `NOT_FOUND`, whose fix names a directory with its `/`
 - kb passes the filter as it was typed and prints the result. A store row has the address `<store>:`
 
 ### What agents are told
 
-The skill, help, README, and every fix use the form with a `/` to list a directory, since its meaning does not change when a sibling is added. The skill and help also say that `kb list` finds by address and `kb search` by content, and that a filter with a store looks at one level, like a path, while one without a store searches every level.
+The skill, help, README, and every fix use the form with a `/` to list a directory, since its meaning does not change when a sibling is added. The skill and help also say that `kb list` finds by address or full id and `kb search` by content, and that a filter with a store looks at one level, like a path, while one without a store searches every level.
 
 ## Alternatives Considered
 
 - An exact directory name wins over longer names, so `acme:designs` always lists `designs/`. Existing commands would keep their meaning, but `designs-old/` would be hidden from a prefix that matches it. The trailing `/` already asks for the one directory
 - Regular expressions. Names are lowercase words and hyphens, so plain text is enough. Patterns add shell quoting and a new way to fail. A flag could add them later without changing what a filter means
 - Searching every level in both forms, with the store only narrowing where to look. It would agree with how `kb get` takes `store:fragment`, but a filter with a store is a path. `p3doc:design` would also bring in `guides/design/` and `tasks/design/`
+- Ids left out of `kb list`, with the filter only ever text. An agent that holds a saved id would be told `NOT_FOUND` for a document that exists, and could sync for nothing or write it again
+- A `NOT_FOUND` that names the document with the id. kb would look the document up only to refuse it, and the agent would need a second command
+- Refusing any filter with the shape of an id. It would also refuse words such as `benchmarks`
+- Searching names as well when a document has the id. An id names one document, so there is nothing more to find, and `kb get` stops there too
 - Building this before `store-kinds`, on a branch of `x` from v0.20.0. It would come sooner, but `store-kinds` is already partly built in the same functions and would have to be merged with it
 - Store names left out of matching, with a hint when the filter is exactly the name of a store. It needs a special case in the output and in `NOT_FOUND`, and still does not find `fooacmedocs` from `acme`. A store as an ordinary row needs neither
 - A filter that is a store's name lists that store alone. A store named `design` would then hide every path that contains `design`
@@ -174,7 +188,7 @@ This design is decomposed only after `store-kinds` is built, its kb ticket `kb-r
 1. `x`: the filter in `docindex` and `docstore`, then a release
 2. kb: the new `x` version, with the command, help, skill, README, `AGENTS.md`, and tests in one change
 
-`store-kinds` limits a listing to stores of the tool's own kind. The same limit applies to the stores a filter covers, their names included.
+`store-kinds` limits a listing to stores of the tool's own kind. The same limit applies to the stores a filter covers, their names included. Only the lookup of an id reads stores of another kind, and only to refuse what it finds there.
 
 ## References
 

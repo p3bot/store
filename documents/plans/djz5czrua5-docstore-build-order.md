@@ -38,9 +38,9 @@ The oi design, `oi-ydtv`, is out of date. Three designs say what its update must
 
 - Store kinds: built and p3doc switched on 2027-01-01. x-hjzg, x-h739, x-ptyx, x-qbjy, and kb-r36b are done, in `x` v0.21.1 and kb commit e46eaee, which has no release tag
 - List: built on 2027-01-02. x-v8b9 and kb-v9mu are done, in `x` v0.22.0 and kb commit 5664f16, which has no release tag
-- Document includes: accepted, and decomposed 2027-01-02 into x-cf97, x-hm78, and kb-ketk, all in draft. Checked against `x` v0.22.0, with no change to the design. Not traced yet
+- Document includes: accepted, and decomposed 2027-01-02 into x-cf97, x-hm78, and kb-ketk, all in draft. Checked against `x` v0.22.0, with no change to the design. Traced 2027-01-02, with the gaps found written into the tickets
 - Store depends: draft, reviewed and sound, not accepted
 
-Next action: trace document includes with `kb get h4g76becj4`. Then build x-cf97 and x-hm78, release `x` once after both, and build kb-ketk on that release
+Next action: build x-cf97 and x-hm78, release `x` once after both, and build kb-ketk on that release
 
 Update this section when a step is done. Delete this plan when all four designs are built.

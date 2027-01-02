@@ -44,11 +44,12 @@ Non-Goals:
 {{docstore include z6dypgmqyz # guides/ticket/writing}}
 ```
 
-- The token starts in the first column and is alone on its line. Anywhere else it is ordinary text
+- The token starts in the first column and is alone on its line
 - The id is a full id. An address or a fragment is refused, since a move changes the one and a new document can make the other ambiguous
 - Everything after `#` is a label for people reading the source. It is optional, and is never checked or used to find the document
 - In a markdown store a token in a code fence is ordinary text, so a document can show one. A plain store has no fences and no escape
-- A line that starts with `{{docstore` and is not a valid token is an error, never ordinary text
+- Outside such a fence, a line is a token line when `{{docstore` is the first text on it, after any indentation and any list or quote markers. One that is not a valid token in the first column is an error, never ordinary text, so an include written inside a list step is refused and not passed to an agent unexpanded
+- `{{docstore` anywhere else on a line, such as in backticks or in a sentence, is ordinary text
 
 The token names the shared store format and not a command, because it is saved in documents that several tools read.
 
@@ -72,7 +73,7 @@ The line is replaced by the text of the included document, ending in one newline
 
 The caller must say which of the first two it wants.
 
-A failed expansion is an error, and never text with a notice beside it. A tool such as start passes the text straight to an agent, where nobody would see the notice. The error names the document that holds the token, the id that failed, and why. Its fix names the source read, which always works.
+A failed expansion is an error, and never text with a notice beside it. A tool such as start passes the text straight to an agent, where nobody would see the notice. The error names the document that holds the token, the id that failed, and why. Its fix is to correct the include: check out the document that holds it, correct it, and check it in. This works while the read fails, since a checkout holds source text. The fix does not name the source read, which lacks the part that the reader must see.
 
 ### Index
 
@@ -80,7 +81,7 @@ The index records which documents each document includes. This answers what incl
 
 ### Writes
 
-- Checkin refuses a line that the edit adds when it starts with `{{docstore` and is not a valid token. The fix shows the correct form, since an agent that names documents by address will write one here
+- Checkin refuses a token line that the edit adds when it is not a valid token. The fix shows the correct form, in the first column and with an id, since an agent will indent one in a list step, or name the document by address
 - Checkin refuses an include that the edit adds when its target is not in the store, when it makes a cycle, or when the document's expanded text is too large
 - A malformed token or a broken include that was there before does not block the edit
 - Delete refuses a document that another one includes, and names those that do. The `--force` that `kb delete` always needs does not override this: the includes are removed first
@@ -110,6 +111,10 @@ Approval must cover the expanded text. A hash of the script's own file does not 
 - `{{include <id>}}`. It is shorter, but Helm uses the same word, so a document about Helm could be refused
 - `{{kb get <id>}}`. A reader that does not expand it still sees a command to run. It puts one tool's name in a format that tools without kb also read
 - Includes from any registered store. It suits a private store that builds on a public one. It lost because a document would then fail to read wherever the other store is not registered, its parts would come from different commits, and writers of the other store could change it. References serve this need
+- Expanding an indented token, with the included text indented to match. An include could then sit inside a list step. It lost because it changes the included text, which can break a script, such as the end of an indented heredoc, so plain stores would need another rule. It can be added later, since no saved document can rely on an indented token being ordinary text
+- An indented token as ordinary text. It needs no check, but the reader gets the token in place of the rule, and nothing reports it
+- A source read as the fix for a failed expansion. It always works, but an agent would carry on without the included rule, and the include would stay broken
+- Asking the user as that fix. It avoids a wrong correction, but leaves an agent that runs unattended with no next step. A wrong correction is a commit that can be undone
 - Dropping the title heading of an included document. A document with a title could be included without a second level-one heading in the result. It lost because it changes text without being asked, and the writer already controls the headings of both documents
 - A check at each checkin of every document that includes the edited one. No checkin could then make another document too large. It lost because every edit to a shared document would cost more, for a limit that real documents do not approach, and an edit could be refused for a document its writer has never seen
 - Expansion in each tool. It keeps `docstore` smaller, at the cost of a parser in each tool and results that differ
@@ -121,6 +126,7 @@ Approval must cover the expanded text. A hash of the script's own file does not 
 - A change to one document changes the text of every document that includes it, with no commit or modified date on those. That is the purpose, and the list of what includes a document lets a writer check first
 - `kb get` no longer promises the committed bytes for a document with includes. Saving its output as a document would write the expanded text. `--raw` keeps the promise
 - Headings are included as written, so a title heading appears in the middle of the result, and one under a deep heading can break the outline. It is left to the writer
+- An include cannot sit inside a list step. Its text starts in the first column, which can end the list when the result is rendered
 - An attachment belongs to the included document, so a link to one may not work from the expanded text
 
 ## Cross-Cutting Concerns
@@ -131,7 +137,7 @@ Approval must cover the expanded text. A hash of the script's own file does not 
 ## Risks and Mitigations
 
 - An agent edits the expanded text and loses the token. Checkout never gives expanded text, and the notice names the document to edit
-- A script holds a line that starts with `{{docstore` as data. It is refused, and the writer must build the line another way. Accepted as rare
+- A script holds a line whose first text is `{{docstore` as data. It is refused, and the writer must build the line another way. Accepted as rare
 
 ## Rollout
 
